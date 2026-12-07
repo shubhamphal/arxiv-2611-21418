@@ -1,0 +1,1050 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\leandecl}[1]{\textup{\texttt{#1}}}
+
+\title[True Coanalytic Completeness of Sumset-Irreducible Sets]{True Coanalytic Completeness of Sumset-Irreducible Sets\\Modulo Weighted Density-Zero Ideals}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 11B13, 54E52; Secondary 03E15, 11B05}
+\keywords{Sumset, irreducible set, asymptotic density zero, logarithmic density zero, weighted density-zero ideal, descriptive set theory, coanalytic completeness, Borel hierarchy, Golomb ruler, Chinese remainder theorem}
+
+\begin{document}
+
+\begin{abstract}
+Identify $\mathcal{P}(\mathbb{N})$ with the Cantor space $\{0, 1\}^{\mathbb{N}}$ endowed with
+the product topology. For a family $\mathcal{I} \subseteq \mathcal{P}(\mathbb{N})$, let
+$\Sigma(\mathcal{I})$ denote the collection of all subsets $A \subseteq \mathbb{N}$ that are
+$\mathcal{I}$-irreducible with respect to sumsets, meaning that the symmetric difference
+$A \triangle (B + C)$ does not belong to $\mathcal{I}$ for any subsets $B, C \subseteq \mathbb{N}$
+with $|B| \ge 2$ and $|C| \ge 2$. For the ideal
+$\mathcal{Z} = \{A \subseteq \mathbb{N} : \lim_{n \to \infty} |A \cap [0, n]| / n = 0\}$ of
+subsets of asymptotic density zero, Pierre-Yves Bienvenu and Paolo Leonetti (2026, Question~2.9)
+asked whether $\Sigma(\mathcal{Z})$ is a Borel subset of $\{0, 1\}^{\mathbb{N}}$, showing that
+$\Sigma(\mathcal{Z})$ is coanalytic, comeager, and $G_{\delta\sigma}$-hard (hence not
+$F_{\sigma\delta}$), and extending $G_{\delta\sigma}$-hardness to every weighted density-zero
+ideal $\mathcal{Z}_w = \{A \subseteq \mathbb{N} : \lim_{n \to \infty}
+(\sum_{k \in A \cap [0, n]} w_k) / (\sum_{k=0}^n w_k) = 0\}$ associated with a positive
+nonincreasing sequence $w = (w_n)_{n \ge 0}$ satisfying $\sum_{n=0}^\infty w_n = \infty$.
+
+We answer Question~2.9 unconditionally in the negative and determine the exact projective
+complexity of $\Sigma(\mathcal{Z}_w)$ across the entire weighted class: for every positive
+nonincreasing sequence $w : \mathbb{N} \to \mathbb{R}$ with $\sum_{n=0}^\infty w_n = \infty$,
+the set $\Sigma(\mathcal{Z}_w)$ is $\boldsymbol{\Pi}^1_1$-complete (true coanalytic) in
+$\{0, 1\}^{\mathbb{N}}$, and is therefore neither analytic ($\boldsymbol{\Sigma}^1_1$) nor
+Borel. Specializing to $w_n = 1$ and $w_n = 1 / (n + 1)$, both $\Sigma(\mathcal{Z})$ and the
+logarithmic density-zero analogue $\Sigma(\mathcal{I}_{\mathrm{log}})$ are
+$\boldsymbol{\Pi}^1_1$-complete and non-Borel. The proof constructs a continuous Wadge
+reduction $\Phi : \mathrm{Tr} \to \{0, 1\}^{\mathbb{N}}$ from the space of trees on
+$\mathbb{N}$ with $\Phi^{-1}(\Sigma(\mathcal{Z}_w)) = \mathrm{WF}$ (the well-founded trees),
+combining multi-scale dyadic blocks along the Golomb ruler $\{1, 3, 7, 12\}$ with ordered
+gadget pairs, parity-locked pseudorandom templates via binomial-tail and second-moment
+estimates, interleaved prime Chinese remainder ancestor-chain gadgets with downward coefficient
+extraction, and an Abel-summation weighted epoch schedule.
+
+We further establish a strict two-sided Borel sandwich
+$\emptyset \subsetneq \Sigma_{\mathrm{unif}}(\mathcal{Z}) \subsetneq \Sigma(\mathcal{Z})
+\subsetneq \Sigma_{\mathrm{fin}}(\mathcal{Z}) \subsetneq \{0, 1\}^{\mathbb{N}}$:
+$\Sigma_{\mathrm{fin}}(\mathcal{Z}_w)$ is $\boldsymbol{\Pi}^0_4$ (hence Borel) whenever
+$\inf_{n \ge 0} w_{n+1} / w_n > 0$ (covering $\mathcal{Z}$ and $\mathcal{I}_{\mathrm{log}}$)
+by reduction to the maximal inner factor $C_A(B) = \{c \in \mathbb{N} : B + c \subseteq A\}$,
+while $\Sigma_{\mathrm{unif}}(\mathcal{Z})$ is $G_{\delta\sigma}$ ($\boldsymbol{\Sigma}^0_3$,
+hence Borel) and nonempty with explicit uniform constant $\varepsilon = 2^{-145}$, so both
+intermediate differences $\Sigma(\mathcal{Z}) \setminus \Sigma_{\mathrm{unif}}(\mathcal{Z})$
+and $\Sigma_{\mathrm{fin}}(\mathcal{Z}) \setminus \Sigma(\mathcal{Z})$ are non-Borel. All
+definitions and theorems are formalized and mechanically verified in Lean with Mathlib from the
+standard foundational axioms.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{\texorpdfstring{Background and the Borelness problem for $\Sigma(\mathcal{Z})$}{Background and the Borelness problem for Sigma(Z)}}\label{subsec:bg}
+
+Let $\mathbb{N} = \{0, 1, 2, \dots\}$ be the set of nonnegative integers. For subsets $B, C \subseteq \mathbb{N}$, let $B + C = \{b + c : b \in B,\, c \in C\}$ denote their sumset, called \emph{nontrivial} when $|B| \ge 2$ and $|C| \ge 2$. Given a family $\mathcal{I} \subseteq \mathcal{P}(\mathbb{N})$ (typically a proper ideal containing the ideal $\mathrm{Fin}$ of finite subsets of $\mathbb{N}$), define the family of \emph{$\mathcal{I}$-irreducible subsets of $\mathbb{N}$} by
+
+\[
+\Sigma(\mathcal{I}) = \bigl\{A \subseteq \mathbb{N} : \forall B, C \subseteq \mathbb{N},\; |B| \ge 2 \text{ and } |C| \ge 2 \implies A \triangle (B + C) \notin \mathcal{I}\bigr\},
+\]
+
+where $X \triangle Y = (X \setminus Y) \cup (Y \setminus X)$ is symmetric difference. Thus $\Sigma = \Sigma(\{\emptyset\})$ is the class of sumset-irreducible sets and $\Sigma^\star = \Sigma(\mathrm{Fin})$ is the class of asymptotically irreducible sets.
+
+Throughout we identify $\mathcal{P}(\mathbb{N})$ with the Cantor space $\{0, 1\}^{\mathbb{N}}$ via indicator functions $x \mapsto A_x = \{n \in \mathbb{N} : x_n = 1\}$, equipped with the product of discrete topologies and its Borel $\sigma$-algebra (which coincides with the countable product $\sigma$-algebra on $\{0, 1\}^{\mathbb{N}}$). Let
+
+\[
+\mathcal{Z} = \Bigl\{A \subseteq \mathbb{N} : \lim_{n \to \infty} \frac{|A \cap [0, n]|}{n} = 0\Bigr\} = \Bigl\{A \subseteq \mathbb{N} : \lim_{n \to \infty} \frac{|A \cap [0, n]|}{n + 1} = 0\Bigr\}
+\]
+
+be the ideal of sets of asymptotic density zero. More generally, call $w : \mathbb{N} \to \mathbb{R}$ a \emph{weight sequence} if $w_n > 0$ and $w_{n+1} \le w_n$ for every $n \in \mathbb{N}$ and $\sum_{n=0}^\infty w_n = \infty$. Writing $W(n) = \sum_{k=0}^n w_k$ and $W_A(n) = \sum_{k \in A \cap [0, n]} w_k$, define the \emph{weighted density-zero ideal}
+
+\[
+\mathcal{Z}_w = \Bigl\{A \subseteq \mathbb{N} : \lim_{n \to \infty} \frac{W_A(n)}{W(n)} = 0\Bigr\}.
+\]
+
+Taking $w_n = 1$ gives $\mathcal{Z}_1 = \mathcal{Z}$; taking $w_n = 1 / (n + 1)$ gives the \emph{logarithmic density-zero ideal} $\mathcal{I}_{\mathrm{log}} = \mathcal{Z}_{(1/(n+1))}$. Ideals of the form $\mathcal{Z}_w$ form a classical subfamily of generalized density ideals and analytic P-ideals; see M. Balcerzak, P. Das, M. Filipczak, and J. Swaczyna \cite{BDFS15}, Ilijas Farah \cite{Far00}, and Winfried Just and Adam Krawczyk \cite{JK84}.
+
+From the measure-theoretic viewpoint, Eduard Wirsing \cite{Wir53} proved that almost every subset of $\mathbb{N}$ (for the fair coin-flip measure on $\{0, 1\}^{\mathbb{N}}$) lies in $\Sigma^\star = \Sigma(\mathrm{Fin})$. Subsequent work of Pierre-Yves Bienvenu \cite{Bie23} and Paolo Leonetti \cite{Leo23} established strong metric and topological stability under sparse perturbations: Paolo Leonetti \cite[Theorems 1.4 and 1.5]{Leo23} proved that $\Sigma(\mathcal{Z})$ has full measure $1$ and that $\Sigma(\mathcal{Z}_\alpha)$ is comeager for every $\alpha \in (0, 1/3)$ (where $\mathcal{Z}_\alpha = \{A : |A \cap [0, n]| / n^\alpha \to 0\}$), and Pierre-Yves Bienvenu and Paolo Leonetti \cite[Theorem 2.2, p. 3, proved pp. 7--8]{BL26} proved that $\Sigma(\mathcal{Z}_w)$ is comeager in $\{0, 1\}^{\mathbb{N}}$ for every weight sequence $w$ (including $\Sigma(\mathcal{Z})$ and $\Sigma(\mathcal{I}_{\mathrm{log}})$).
+
+From the descriptive-set-theoretic viewpoint, Pierre-Yves Bienvenu and Paolo Leonetti \cite[Proposition 2.3 and Theorem 2.6, p. 3; Corollary 2.7, p. 4, proved pp. 8--12]{BL26} showed that for every admissible nonempty $F_\sigma$ subset $\mathcal{I} \subseteq \{0, 1\}^{\mathbb{N}}$ (in particular for $\{\emptyset\}$, $\mathrm{Fin}$, and the summable ideal $\mathcal{I}_{1/n} = \{A : \sum_{n \in A} 1 / (n + 1) < \infty\}$), the family $\Sigma(\mathcal{I})$ is $G_\delta$ ($\boldsymbol{\Pi}^0_2$), and dense $G_\delta$-complete whenever it is comeager; compare also James H. Schmerl \cite{Sch98}, who contrasted the low Borel complexity of sumsets and $\Sigma(\mathrm{Fin})$ (derived from compactness of $\{0, 1\}^{\mathbb{N}} \times \{0, 1\}^{\mathbb{N}}$) with the descriptive complexity of difference sets. When $\mathcal{I} = \mathcal{Z}$ or $\mathcal{I} = \mathcal{Z}_w$, however, the ideal itself is $F_{\sigma\delta}$ ($\boldsymbol{\Pi}^0_3$) rather than $F_\sigma$, so existential quantification over nontrivial pairs $(B, C)$ yields a priori only that $\Sigma(\mathcal{Z}_w)$ is coanalytic ($\boldsymbol{\Pi}^1_1$) \cite[Proposition 2.3(ii), p. 3, and Corollary 2.8, p. 4]{BL26}. In \cite[Section 2, p. 4]{BL26}, Pierre-Yves Bienvenu and Paolo Leonetti formulated the problem of whether $\Sigma(\mathcal{Z})$ is Borel (Question 2.9, p. 4, the sole open question in \cite{BL26}), and proved as partial evidence of high complexity that $\Sigma(\mathcal{Z}_w)$ is not $F_{\sigma\delta}$---in fact $G_{\delta\sigma}$-hard---for every weight sequence $w$, including $\Sigma(\mathcal{Z})$ and $\Sigma(\mathcal{I}_{\mathrm{log}})$ \cite[Theorem 2.10, p. 4, proved pp. 13--14; Remark 3.6, p. 14]{BL26}.
+
+\subsection{Statement of main results}\label{subsec:main}
+
+Following Alexander S. Kechris \cite[Sections 14.A, 27.A, and 32.A]{Kec95}, a subset $S$ of a topological space $X$ is \emph{analytic} ($\boldsymbol{\Sigma}^1_1$) if $S = \emptyset$ or $S = f(\mathbb{N}^{\mathbb{N}})$ for some continuous map $f : \mathbb{N}^{\mathbb{N}} \to X$ (where Baire space $\mathbb{N}^{\mathbb{N}}$ carries the product of discrete topologies), \emph{coanalytic} ($\boldsymbol{\Pi}^1_1$) if $X \setminus S$ is analytic, and \emph{coanalytic-complete} ($\boldsymbol{\Pi}^1_1$-complete) if $S$ is coanalytic and for every coanalytic subset $P \subseteq \mathbb{N}^{\mathbb{N}}$ there exists a continuous map $f : \mathbb{N}^{\mathbb{N}} \to X$ with $f^{-1}(S) = P$. (This entails continuous Wadge reducibility from every coanalytic subset of $\{0, 1\}^{\mathbb{N}}$ as well; see Proposition 2.4(1).) Write $\mathbb{N}^{<\omega}$ for the set of finite sequences of natural numbers, $\mathrm{Tr} \subseteq \{0, 1\}^{\mathbb{N}^{<\omega}}$ for the subspace of trees $T \subseteq \mathbb{N}^{<\omega}$ (sets closed under taking prefixes), and
+
+\[
+\mathrm{WF} = \bigl\{T \in \mathrm{Tr} : \neg \exists \alpha \in \mathbb{N}^{\mathbb{N}},\; \forall m \ge 1,\; (\alpha(0), \dots, \alpha(m - 1)) \in T\bigr\}
+\]
+
+for the set of well-founded trees on $\mathbb{N}$.
+
+Our first main theorem upgrades Theorem 2.10 and Remark 3.6 of Pierre-Yves Bienvenu and Paolo Leonetti \cite{BL26} from $G_{\delta\sigma}$-hardness to exact $\boldsymbol{\Pi}^1_1$-completeness across the full class of weighted density-zero ideals $\mathcal{Z}_w$.
+
+\begin{theorem}[Exact $\boldsymbol{\Pi}^1_1$-completeness of $\Sigma(\mathcal{Z}_w)$]\label{the:1.1}
+Let $w : \mathbb{N} \to \mathbb{R}$ be any weight sequence ($w_n > 0$, $w_{n+1} \le w_n$ for all $n \in \mathbb{N}$, and $\sum_{n=0}^\infty w_n = \infty$).
+
+\begin{enumerate}
+\item[\textup{(1)}] (Coanalytic membership.) The set $\Sigma(\mathcal{Z}_w)$ is coanalytic ($\boldsymbol{\Pi}^1_1$) in $\{0, 1\}^{\mathbb{N}}$.
+\item[\textup{(2)}] (Continuous Wadge reduction from $\mathrm{WF}$.) There exists a continuous map $\Phi : \mathrm{Tr} \to \{0, 1\}^{\mathbb{N}}$ such that $\Phi^{-1}(\Sigma(\mathcal{Z}_w)) = \mathrm{WF}$; that is, for every tree $T \in \mathrm{Tr}$, $\Phi(T) \in \Sigma(\mathcal{Z}_w)$ if and only if $T$ has no infinite branch.
+\item[\textup{(3)}] (Coanalytic completeness and non-Borelness.) The set $\Sigma(\mathcal{Z}_w)$ is $\boldsymbol{\Pi}^1_1$-complete in $\{0, 1\}^{\mathbb{N}}$. In particular, every coanalytic subset of $\mathbb{N}^{\mathbb{N}}$ or of $\{0, 1\}^{\mathbb{N}}$ is a continuous preimage of $\Sigma(\mathcal{Z}_w)$, and $\Sigma(\mathcal{Z}_w)$ is neither analytic nor Borel in $\{0, 1\}^{\mathbb{N}}$.
+
+\end{enumerate}
+\end{theorem}
+\begin{corollary}[Negative resolution of Question 2.9 of Pierre-Yves Bienvenu and Paolo Leonetti, and logarithmic density zero]\label{cor:1.2}
+\leavevmode
+\begin{enumerate}
+\item[\textup{(1)}] The family $\Sigma(\mathcal{Z})$ is $\boldsymbol{\Pi}^1_1$-complete in $\{0, 1\}^{\mathbb{N}}$. In particular, $\Sigma(\mathcal{Z})$ is not analytic and is not a Borel subset of $\{0, 1\}^{\mathbb{N}}$, resolving Question 2.9 of Pierre-Yves Bienvenu and Paolo Leonetti \cite[p. 4]{BL26} in the negative.
+\item[\textup{(2)}] The family $\Sigma(\mathcal{I}_{\mathrm{log}})$ is $\boldsymbol{\Pi}^1_1$-complete in $\{0, 1\}^{\mathbb{N}}$, and is therefore neither analytic nor Borel in $\{0, 1\}^{\mathbb{N}}$.
+
+\end{enumerate}
+\end{corollary}
+Our second pair of theorems establishes a sharp two-sided Borel sandwich around $\Sigma(\mathcal{Z})$ showing that both unbounded-cardinality factors and the absence of a uniform density gap are indispensable for non-Borelness. For any $\mathcal{I} \subseteq \mathcal{P}(\mathbb{N})$, define the \emph{finite-factor $\mathcal{I}$-irreducibles}
+
+\[
+\Sigma_{\mathrm{fin}}(\mathcal{I}) = \bigl\{A \subseteq \mathbb{N} : \forall B, C \subseteq \mathbb{N},\; |B| \ge 2,\; |C| \ge 2,\; (B \text{ finite or } C \text{ finite}) \implies A \triangle (B + C) \notin \mathcal{I}\bigr\},
+\]
+
+and define the \emph{uniform $\mathcal{Z}$-irreducibles}
+
+\begin{equation*}
+\begin{aligned}
+\Sigma_{\mathrm{unif}}(\mathcal{Z}) = \bigl\{A \subseteq \mathbb{N} :\;
+  &\exists \varepsilon > 0,\; \forall B, C \subseteq \mathbb{N},\; |B| \ge 2,\; |C| \ge 2,\\
+  &\forall N_0 \in \mathbb{N},\; \exists n \ge N_0,\;
+  |A \triangle (B + C) \cap [0, n]| \ge \varepsilon (n + 1)\bigr\}.
+\end{aligned}
+\end{equation*}
+
+\begin{theorem}[$\boldsymbol{\Pi}^0_4$ Borelness of finite-factor $\mathcal{Z}_w$-irreducibles]\label{the:1.3}
+Let $w : \mathbb{N} \to \mathbb{R}$ be a weight sequence satisfying the bounded step-ratio condition $\exists c_0 > 0,\, \forall n \in \mathbb{N},\, c_0 w_n \le w_{n+1}$. Then there exists a family of open sets $U_{i,r,N} \subseteq \{0, 1\}^{\mathbb{N}}$ ($i, r, N \in \mathbb{N}$) such that
+
+\[
+\Sigma_{\mathrm{fin}}(\mathcal{Z}_w) = \bigcap_{i=0}^\infty \bigcup_{r=0}^\infty \bigcap_{N=0}^\infty U_{i,r,N}.
+\]
+
+Hence $\Sigma_{\mathrm{fin}}(\mathcal{Z}_w)$ belongs to the Borel class $\boldsymbol{\Pi}^0_4$ and is Borel in $\{0, 1\}^{\mathbb{N}}$. In particular, both $\Sigma_{\mathrm{fin}}(\mathcal{Z})$ ($c_0 = 1$) and $\Sigma_{\mathrm{fin}}(\mathcal{I}_{\mathrm{log}})$ ($c_0 = 1/2$) are Borel subsets of $\{0, 1\}^{\mathbb{N}}$.
+
+\end{theorem}
+\begin{theorem}[$G_{\delta\sigma}$ classification, nonemptiness of $\Sigma_{\mathrm{unif}}(\mathcal{Z})$, and two-sided Borel sandwich]\label{the:1.4}
+\leavevmode
+\begin{enumerate}
+\item[\textup{(1)}] There exists a sequence of $G_\delta$ sets $G_k \subseteq \{0, 1\}^{\mathbb{N}}$ ($k \in \mathbb{N}$) such that $\Sigma_{\mathrm{unif}}(\mathcal{Z}) = \bigcup_{k=0}^\infty G_k$; thus $\Sigma_{\mathrm{unif}}(\mathcal{Z})$ is $G_{\delta\sigma}$ ($\boldsymbol{\Sigma}^0_3$) and Borel in $\{0, 1\}^{\mathbb{N}}$.
+\item[\textup{(2)}] The set $\Sigma_{\mathrm{unif}}(\mathcal{Z})$ is nonempty, witnessed with the explicit uniform constant $\varepsilon = 1 / (4 \cdot 2^{143}) = 2^{-145}$.
+\item[\textup{(3)}] In $\{0, 1\}^{\mathbb{N}}$, all four inclusions
+
+\[
+\emptyset \subsetneq \Sigma_{\mathrm{unif}}(\mathcal{Z}) \subsetneq \Sigma(\mathcal{Z}) \subsetneq \Sigma_{\mathrm{fin}}(\mathcal{Z}) \subsetneq \{0, 1\}^{\mathbb{N}}
+\]
+
+are strict; $\Sigma_{\mathrm{unif}}(\mathcal{Z})$ and $\Sigma_{\mathrm{fin}}(\mathcal{Z})$ are Borel, whereas $\Sigma(\mathcal{Z})$, $\Sigma(\mathcal{Z}) \setminus \Sigma_{\mathrm{unif}}(\mathcal{Z})$, and $\Sigma_{\mathrm{fin}}(\mathcal{Z}) \setminus \Sigma(\mathcal{Z})$ are all non-Borel.
+
+\end{enumerate}
+\end{theorem}
+\begin{table}[ht]
+\centering
+\caption{Descriptive complexity of sumset-irreducible families in $\{0, 1\}^{\mathbb{N}}$.}\label{tab:summary}
+\small
+\begin{tabular}{llll}
+\hline
+Family in $\{0, 1\}^{\mathbb{N}}$ & Complexity class & Borel & Source \\
+\hline
+$\Sigma$, $\Sigma(\mathrm{Fin})$, $\Sigma(\mathcal{I}_{1/n})$ & $\boldsymbol{\Pi}^0_2$ ($G_\delta$)-complete & Yes & \cite[Cor.~2.7, p.~4]{BL26}; cf.~\cite{Sch98} \\
+$\Sigma_{\mathrm{unif}}(\mathcal{Z})$ & $\boldsymbol{\Sigma}^0_3$ ($G_{\delta\sigma}$), nonempty & Yes & Theorem~1.4(1)--(2) \\
+$\Sigma_{\mathrm{fin}}(\mathcal{Z}_w)$ ($w_{n+1} \ge c_0 w_n$) & $\boldsymbol{\Pi}^0_4$ (incl.\ $\mathcal{Z}$, $\mathcal{I}_{\mathrm{log}}$) & Yes & Theorem~1.3 \\
+$\Sigma(\mathcal{Z}_w)$ ($w_n \downarrow$, $\sum w_n = \infty$) & $\boldsymbol{\Pi}^1_1$-complete & No & Theorem~1.1 (upgrades \cite[Thm.~2.10]{BL26}) \\
+$\Sigma(\mathcal{Z})$, $\Sigma(\mathcal{I}_{\mathrm{log}})$ & $\boldsymbol{\Pi}^1_1$-complete & No & Corollary~1.2 (resolves \cite[Q.~2.9]{BL26}) \\
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{Scope and open directions.} Theorem 1.1 and Corollary 1.2 completely determine the projective complexity of $\Sigma(\mathcal{Z}_w)$ for every divergent nonincreasing positive weight sequence $w$, including $\mathcal{Z}$ and $\mathcal{I}_{\mathrm{log}}$. Remaining open problems beyond the scope of the present paper include: classifying which general Borel or analytic P-ideals $\mathcal{I}$ (such as arbitrary density ideals in the sense of \cite{Far00}, or non-ideal families such as lower density zero $\mathcal{Z}^-$ \cite[Proposition 3.3, p. 6, and Remark 3.5, p. 10]{BL26}) have non-Borel or $\boldsymbol{\Pi}^1_1$-complete $\Sigma(\mathcal{I})$; removing or proving sharpness of the step-ratio hypothesis $w_{n+1} \ge c_0 w_n$ and determining the exact Borel rank (between $\boldsymbol{\Sigma}^0_3$ and $\boldsymbol{\Pi}^0_4$) of $\Sigma_{\mathrm{fin}}(\mathcal{Z})$ and $\Sigma_{\mathrm{unif}}(\mathcal{Z})$; and finding the supremum of admissible uniform constants $\varepsilon > 0$ in Theorem 1.4(2).
+
+\subsection{Proof strategy}\label{subsec:strategy}
+
+To prove $\Phi^{-1}(\Sigma(\mathcal{Z}_w)) = \mathrm{WF}$ for a continuous map $\Phi : \mathrm{Tr} \to \{0, 1\}^{\mathbb{N}}$, we must encode the existence of an infinite branch $\alpha \in \mathbb{N}^{\mathbb{N}}$ of an arbitrary tree $T \subseteq \mathbb{N}^{<\omega}$ as the existence of two sets $B, C \subseteq \mathbb{N}$ with $|B|, |C| \ge 2$ and $A(T) \triangle (B + C) \in \mathcal{Z}_w$, where each membership query $n \in A(T)$ inspects only finitely many nodes of $T$. The construction combines five ideas developed in Sections 2--6.
+
+\begin{enumerate}
+\item[\textup{(1)}] \textbf{Parity-locked pseudorandom templates (Section 3).} On each window $[a, a + L)$ with an odd modulus $M$ and locked residue $g \in [0, M)$, we separate $g \bmod M$ by parity (orthogonal to $M$ since $M$ is odd): the even slot $E(a, L, M, g)$ carries a deterministic pseudorandom set $Z$, while the odd slot $O(a, L, M, g)$ is placed in $A(T)$ in full. All dictionary shifts $q_s$ are odd, whereas $0$ is even. Thus $0 + Z$ reproduces $Z$ cleanly on $E(a, L, M, g)$, while any $K_0$ odd branch shifts $q_s \equiv 0 \pmod M$ push $Z$ into $O(a, L, M, g)$ and leave at most a $2^{-K_0} + 2^{-m}$ fraction uncovered by a second-moment estimate (Lemma 3.2). Simultaneously, a binomial-tail union bound (Lemma 3.1 and Proposition 3.3) makes $Z$ far from $(P + Q) \cap E(a, L, M, g)$ for all small factor truncations $P, Q$.
+
+\item[\textup{(2)}] \textbf{Golomb-ruler $\{1, 3, 7, 12\}$ block geometry and paired de-ping-ponging (Section 4).} Every sub-scale $[N, 16 N)$ places four narrow windows at $N$ (first lock, length $N/128$), $3 N$ (second lock, length $N/16$), $7 N$ (left gadget, length $N/4$), and $12 N$ (right gadget, length $N/4$), leaving all remaining sub-intervals of $[N, 16 N)$ empty. Because the differences inside $\{1, 3, 7, 12\}$ do not collide (specifically $\{2, 6, 11\} + 3 = \{5, 9, 14\}$ lies inside the empty gaps of $[1, 16)$), any low-error factorization must isolate at least one of $B$ or $C$ from the entire band $[N/8, 51 N/4)$ while keeping its $[0, N/8)$ truncation small (Lemma 4.1). An asymmetric rigidity clause on the second lock at $3 N$ (Proposition 3.3(2)) eliminates the sole residual alignment where a factor places points near both $0$ and $2 N$ while the other concentrates inside a single interval of width $N / 128$ near $N$. On the isolated factor, a clean-versus-bad splitting of the complementary factor extracts the simultaneous modular relation $y \in G$, $(b_* + y) \bmod M \in G$, $(b' + y) \bmod M = g$ directly from template rigidity (Lemma 4.2). Scheduling ordered pairs $(g_1(m), g_2(m))$ across epochs so that every ordered pair of gadgets recurs infinitely often then forces a single translated factor ($B_0$ or $C_0$) to satisfy every gadget simultaneously.
+
+\item[\textup{(3)}] \textbf{Prime-CRT ancestor-chain gadgets and downward coefficient extraction (Section 5).} We encode $\mathbb{N}^{<\omega}$ bijectively into $\mathbb{N}$ with root $0$ and parent $\mathrm{par}(j) < j$ ($j \ge 1$), and build an interleaved prime/shift triple sequence $(p_j, \ell_j, q_j)_{j \ge 1}$ (with $\ell_0 = 5$ and $11 < p_1 < \ell_1 < q_1 < p_2 < \ell_2 < q_2 < \dots$) satisfying rapid growth together with the congruences $q_j \equiv 1 \pmod 2$, $q_j \equiv 0 \pmod{11}$, $q_j \equiv 1 \pmod{p_j}$, $q_j \equiv 0 \pmod{p_i}$ ($1 \le i < j$), $q_j \equiv 1 \pmod{\ell_{\mathrm{par}(j)}}$, and $q_j \equiv 0 \pmod{\ell_k}$ ($0 \le k \le j$, $k \ne \mathrm{par}(j)$). For each $j \ge 1$, the self-consistency gadget $\mathrm{self}(j)$ works modulo $M^{\mathrm{self}}_j = 11 p_j$ with summands $H^{\mathrm{self}}_j(r) = \{0\} \cup \{q_i \bmod M^{\mathrm{self}}_j : i \in \mathrm{Anc}^*(r)\}$ over all valid nodes $r \le j$ (where $\mathrm{Anc}^*(r)$ is the reflexive non-root ancestor chain of $r$, verified in $T$), and the child-extension gadget $\mathrm{ext}(j)$ works modulo $M^{\mathrm{ext}}_j = 11 p_j \ell_j$, adjoining the Chinese remainder unit $e_j$ ($e_j \equiv 0 \pmod{11 p_j}$, $e_j \equiv 1 \pmod{\ell_j}$) to $H^{\mathrm{ext}}_j(j)$ and locking $g_* = (2 e_j) \bmod M^{\mathrm{ext}}_j$.
+\begin{itemize}
+\item \emph{Completeness (Lemma 5.2):} along an infinite branch $\alpha$, if $r_* = \mathrm{bc}_\alpha(t_*)$ is the deepest branch code $\le j$, then $\{0\} \cup \{q_{\mathrm{bc}_\alpha(t)} \bmod M : t \ge 1\}$ coincides literally with $H^{\mathrm{self}}_j(r_*)$ on $\mathrm{self}(j)$ and with $H^{\mathrm{ext}}_j(r_*)$ on $\mathrm{ext}(j)$ (because when $r_* = j$, the next branch step satisfies $\mathrm{par}(\mathrm{bc}_\alpha(t_* + 1)) = j$ and hence $q_{\mathrm{bc}_\alpha(t_* + 1)} \equiv e_j \pmod{M^{\mathrm{ext}}_j}$, whereas all deeper steps vanish modulo $M^{\mathrm{ext}}_j$). Peeling off one factor of $H_j(r_*)$ from $G_2 = \bigoplus_{r \in V_T(j)} (H_j(r) \oplus H_j(r))$ yields exact factorization $B_{\mathrm{mod}} \oplus K_2 = G_2$, with a three-part back-shifted witness $Z - q_*$ handling the resonant case $r_* = j$ on $\mathrm{ext}(j)$.
+\item \emph{Soundness (Theorem 5.3):} using the self-consistency gadgets for all $k \le 2 b + 2$ and divisibility by $11$, a downward induction from $k = 2 b + 2$ to $1$ proves that \emph{every} element $b \in B_0$ admits an exact finite integer representation $b = \sum_{i=1}^m d_i q_i$ with $|d_i| \le 2$ and $d_i = 0$ for all non-valid $i$. A deeper rigid-decomposition analysis of $b_* + y \in G_2^{\mathrm{ext}}(T, j)$ and $b' + y \equiv 2 e_j \pmod{M^{\mathrm{ext}}_j}$ (combining a pigeonhole stabilization over primes $p_j > 2^j (2 j + 4)^{2 j + 4}$ with reduction modulo $\ell_j$) proves that from any pair $(b_*, j)$ with $d_j(b_*) \ne 0$ and $j$ valid, one obtains $b' \in B_0$ and a valid direct child $i_1 > j$ with $\mathrm{par}(i_1) = j$ and $d_{i_1}(b') \ne 0$. Iterating from any nonzero $b_0 \in B_0$ constructs an infinite branch of $T$.
+
+\end{itemize}
+\item[\textup{(4)}] \textbf{Interleaved weighted epoch schedule (Section 6).} Each epoch $m$ repeats the same gadget pair $(g_1(m), g_2(m))$ across a geometric ladder of $L_m \ge 2$ sub-scales $N_{m,t} = 2^{e_0(m) + t \kappa_m}$ ($0 \le t < L_m$) until $W(16 N_{m, L_m - 1}) \ge 2 W(16 N_{m, 0})$, and \emph{only then} chooses $q_{m+3} > 2^{m+16} \cdot 16 N_{m, L_m - 1}$. In soundness, discrete Abel summation (Lemma 2.1) extracts a low-density sub-scale $t < L_m$ in every sufficiently late epoch; in completeness, the anchored-slice lemma (Lemma 2.2) sends both the within-scale covering errors and the cross-scale overflows $q_{u+3} + c$ ($c < 16 N_{u, L_u - 1}$) into $\mathcal{Z}_w$.
+
+\item[\textup{(5)}] \textbf{Two-sided Borel sandwich (Section 7).} For Theorem 1.3, when $B$ is finite of cardinality $\ge 2$ and $w_{n+1} \ge c_0 w_n$, we prove the exact quantifier-elimination equivalence $(\exists C,\, |C| \ge 2 \text{ and } A \triangle (B + C) \in \mathcal{Z}_w) \iff A \setminus (B + C_A(B)) \in \mathcal{Z}_w$, where $C_A(B) = \{c \in \mathbb{N} : B + c \subseteq A\}$ is determined directly by $A$ without projecting over $\{0, 1\}^{\mathbb{N}}$ (Lemma 7.1). For Theorem 1.4, compactness of cylinder boxes in $\{0, 1\}^{\mathbb{N}} \times \{0, 1\}^{\mathbb{N}}$ converts $\Sigma_{\mathrm{unif}}(\mathcal{Z})$ into a $G_{\delta\sigma}$ set, while an exact period counting bound $|\{r < 4 d_1 d_2 : \lfloor r / d_1 \rfloor \text{ odd and } \lfloor r / d_2 \rfloor \text{ odd}\}| \ge d_1 d_2$ (Lemma 7.2) combined with probabilistic rigidity on doubly-odd masks constructs an explicit element of $\Sigma_{\mathrm{unif}}(\mathcal{Z})$ with uniform constant $2^{-145}$.
+
+\end{enumerate}
+\section{Weighted Density Zero and Descriptive Set Theory Preliminaries}\label{sec:prelim}
+
+\subsection{\texorpdfstring{Basic equivalences and Abel-summation criteria for $\mathcal{Z}_w$}{Basic equivalences and Abel-summation criteria for Z w}}\label{subsec:abel}
+
+Let $w : \mathbb{N} \to \mathbb{R}$ be a weight sequence ($w_n > 0$, $w_{n+1} \le w_n$, and $\sum_{n=0}^\infty w_n = \infty$, so $W(n) = \sum_{k=0}^n w_k > 0$ diverges to $+\infty$). For $A \subseteq \mathbb{N}$ and $n \in \mathbb{N}$, set $W_A(n) = \sum_{k=0}^n w_k \mathbf{1}_A(k)$. Membership $A \in \mathcal{Z}_w$ means $W_A(n) / W(n) \to 0$ as $n \to \infty$. The family $\mathcal{Z}_w$ is closed under subsets and finite unions, and contains every finite set $F \subseteq \mathbb{N}$ because $W_F(n) \le \sum_{k \in F} w_k$ while $W(n) \to \infty$.
+
+For $w_n = 1$, $W_A(n) = |A \cap [0, n]|$ and $W(n) = n + 1$; multiplying and dividing by $(n + 1) / n \to 1$ shows $|A \cap [0, n]| / n \to 0 \iff |A \cap [0, n]| / (n + 1) \to 0$, so $\mathcal{Z}_1 = \mathcal{Z}$. For $w_n = 1 / (n + 1)$, grouping $[0, 2^m - 1]$ into the dyadic blocks $[2^j, 2^{j+1} - 1]$ ($0 \le j < m$), each of sum at least $2^j \cdot 2^{-(j+1)} = 1/2$, gives $W(2^m - 1) \ge m / 2 \to \infty$, so $(1 / (n + 1))_{n \ge 0}$ is a weight sequence with $\mathcal{Z}_{(1/(n+1))} = \mathcal{I}_{\mathrm{log}}$. Finally, on Cantor space $\{0, 1\}^{\mathbb{N}}$, the Borel $\sigma$-algebra equals the countable product $\sigma$-algebra because the clopen single-coordinate cylinders generate the second-countable product topology.
+
+\begin{lemma}[{Low unweighted density inside a weight-doubling epoch; cf. \cite[Lemma 3.4, p. 7]{BL26}}]\label{lem:2.1}
+Let $w$ be a weight sequence, let $a \le b$ in $\mathbb{N}$ satisfy $2 W(a) \le W(b)$, let $\varepsilon > 0$, and let $D \subseteq \mathbb{N}$. If $W_D(b) < (\varepsilon / 2) W(b)$, then there exists $n \in [a, b]$ with $|D \cap [0, n]| \le \varepsilon (n + 1)$.
+
+\end{lemma}
+\begin{proof}
+Assume toward a contradiction that $|D \cap [0, n]| > \varepsilon (n + 1)$ for every $n \in [a, b]$. By induction on $b$, for any sequence $f : \mathbb{N} \to \mathbb{R}$ with partial sums $F(n) = \sum_{k=0}^n f(k)$ one has the discrete Abel identity
+
+\[
+\sum_{k=0}^b f(k) w_k = F(b) w_b + \sum_{n=0}^{b-1} F(n) (w_n - w_{n+1}).
+\]
+
+Since $w_n - w_{n+1} \ge 0$ and $w_b > 0$, applying this to $f = \mathbf{1}_D$ (so $F(n) = |D \cap [0, n]| \ge 0$) and discarding $n < a$ gives
+
+\[
+W_D(b) \ge |D \cap [0, b]| w_b + \sum_{n=a}^{b-1} |D \cap [0, n]| (w_n - w_{n+1}) \ge \varepsilon \Bigl((b + 1) w_b + \sum_{n=a}^{b-1} (n + 1)(w_n - w_{n+1})\Bigr).
+\]
+
+On the other hand, applying the Abel identity to $f \equiv 1$ at $b$ and at $a$ gives
+
+\[
+W(b) - W(a) = (b + 1) w_b + \sum_{n=a}^{b-1} (n + 1)(w_n - w_{n+1}) - (a + 1) w_a \le (b + 1) w_b + \sum_{n=a}^{b-1} (n + 1)(w_n - w_{n+1}).
+\]
+
+Since $2 W(a) \le W(b)$, we have $W(b) - W(a) \ge W(b) / 2$, so $W_D(b) \ge (\varepsilon / 2) W(b)$, contradicting $W_D(b) < (\varepsilon / 2) W(b)$.
+\end{proof}
+
+\begin{lemma}[Anchored-slice criterion for $\mathcal{Z}_w$]\label{lem:2.2}
+Let $w$ be a weight sequence. Let $(S_i)_{i \ge 0}$ be finite subsets of $\mathbb{N}$, $(M_i)_{i \ge 0}$ integers with $M_i \ge 2$, and $(\theta_i)_{i \ge 0}$ nonnegative reals with $\lim_{i \to \infty} \theta_i = 0$ such that:
+
+\begin{enumerate}
+\item[\textup{(1)}] $k \ge M_i$ for every $i \in \mathbb{N}$ and every $k \in S_i$,
+\item[\textup{(2)}] the intervals $J_i = [\lfloor M_i / 2 \rfloor, M_i)$ are pairwise disjoint for $i \ne j$, and
+\item[\textup{(3)}] $|S_i| \le \theta_i \cdot \lfloor M_i / 2 \rfloor$ for every $i \in \mathbb{N}$.
+
+Then $X = \bigcup_{i=0}^\infty S_i$ belongs to $\mathcal{Z}_w$.
+
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Given $\varepsilon > 0$, choose $i_0 \in \mathbb{N}$ such that $\theta_i \le \varepsilon / 2$ for all $i \ge i_0$. The finite set $F = \bigcup_{i < i_0} S_i$ belongs to $\mathcal{Z}_w$, so there exists $N_0 \in \mathbb{N}$ such that $W_F(n) < (\varepsilon / 2) W(n)$ for all $n \ge N_0$.
+
+Fix any $n \ge N_0$, and let $\mathcal{A}_n = \{i \ge i_0 : S_i \cap [0, n] \ne \emptyset\}$. For every $i \in \mathcal{A}_n$, (1) guarantees $M_i \le n$, so the entire nonempty interval $J_i = [\lfloor M_i / 2 \rfloor, M_i)$ (which has cardinality $M_i - \lfloor M_i / 2 \rfloor \ge \lfloor M_i / 2 \rfloor \ge 1$) is contained in $[0, n]$. In particular $\mathcal{A}_n$ is finite by (2). Moreover, for every $i \in \mathcal{A}_n$, every $k \in S_i$ satisfies $k \ge M_i$ while every $u \in J_i$ satisfies $u < M_i$, so monotonicity of $w$ gives $w_k \le w_{M_i} \le w_u$. Combining this with (3) and $|J_i| \ge \lfloor M_i / 2 \rfloor$,
+
+\[
+\sum_{k \in S_i \cap [0, n]} w_k \le |S_i| \cdot w_{M_i} \le \theta_i \lfloor M_i / 2 \rfloor w_{M_i} \le \frac{\varepsilon}{2} |J_i| w_{M_i} \le \frac{\varepsilon}{2} \sum_{u \in J_i} w_u.
+\]
+
+Summing over $i \in \mathcal{A}_n$ and using the pairwise disjointness of $\{J_i : i \in \mathcal{A}_n\}$ inside $[0, n]$ gives
+
+\[
+W_X(n) \le W_F(n) + \sum_{i \in \mathcal{A}_n} \sum_{k \in S_i \cap [0, n]} w_k < \frac{\varepsilon}{2} W(n) + \frac{\varepsilon}{2} \sum_{i \in \mathcal{A}_n} \sum_{u \in J_i} w_u \le \varepsilon W(n).
+\]
+
+Hence $0 \le W_X(n) / W(n) < \varepsilon$ for all $n \ge N_0$, proving $X \in \mathcal{Z}_w$.
+\end{proof}
+
+\subsection{\texorpdfstring{Borel sets, Lusin's theorem, $\mathrm{WF}$-hardness, and coanalyticity of $\Sigma(\mathcal{Z}_w)$}{Borel sets, Lusin's theorem, WF-hardness, and coanalyticity of Sigma(Z w)}}\label{subsec:dst}
+
+We record the descriptive-set-theoretic infrastructure in self-contained form (cf. Alexander S. Kechris \cite[Theorems 13.7, 14.2, 14.7, and 27.1]{Kec95}).
+
+\begin{lemma}[Analyticity of Borel sets, Lusin's non-analytic coanalytic set, and $\mathrm{WF}$-hardness]\label{lem:2.3}
+\leavevmode
+\begin{enumerate}
+\item[\textup{(1)}] Every Borel subset of $\mathbb{N}^{\mathbb{N}}$ is both analytic and coanalytic.
+\item[\textup{(2)}] There exists a coanalytic subset $P_* \subseteq \mathbb{N}^{\mathbb{N}}$ that is not analytic.
+\item[\textup{(3)}] For every coanalytic subset $P \subseteq \mathbb{N}^{\mathbb{N}}$, there exists a continuous map $\Psi : \mathbb{N}^{\mathbb{N}} \to \mathrm{Tr}$ such that $\Psi^{-1}(\mathrm{WF}) = P$. Consequently, $\mathrm{WF}$ is not Borel in $\mathrm{Tr}$, and if $X$ is a Hausdorff topological space and $S \subseteq X$ is a coanalytic set admitting a continuous map $\Phi : \mathrm{Tr} \to X$ with $\Phi^{-1}(S) = \mathrm{WF}$, then $S$ is $\boldsymbol{\Pi}^1_1$-complete, not analytic, and not Borel in $X$.
+
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) First, every nonempty closed subset $F \subseteq \mathbb{N}^{\mathbb{N}}$ is a continuous image of $\mathbb{N}^{\mathbb{N}}$: define a map $r : \mathbb{N}^{\mathbb{N}} \to F$ by choosing recursively along the pruned tree $T_F = \{s \in \mathbb{N}^{<\omega} : [s] \cap F \ne \emptyset\}$ (where $[s] = \{\beta \in \mathbb{N}^{\mathbb{N}} : \beta \upharpoonright |s| = s\}$) the step $s_{n+1} = \gamma(n)$ if $(s \upharpoonright n)^\frown \gamma(n) \in T_F$ and a fixed witness $a$ with $(s \upharpoonright n)^\frown a \in T_F$ otherwise; $r$ is continuous (coordinate $n$ depends only on $\gamma \upharpoonright (n + 1)$), has image contained in $F$ because $F$ is closed, and restricts to the identity on $F$.
+
+Second, in any Hausdorff space $X$, the collection of analytic sets is closed under countable unions and countable intersections: for a countable union $\bigcup_{k=0}^\infty A_k$ (not all empty), use the homeomorphism $\mathbb{N} \times \mathbb{N}^{\mathbb{N}} \cong \mathbb{N}^{\mathbb{N}}$ to glue continuous surjections onto the nonempty terms; for a nonempty countable intersection $\bigcap_{k=0}^\infty A_k$ with surjections $f_k : \mathbb{N}^{\mathbb{N}} \to A_k$, the set $F = \{(\beta_k)_{k \ge 0} \in (\mathbb{N}^{\mathbb{N}})^{\mathbb{N}} : \forall k,\, f_k(\beta_k) = f_0(\beta_0)\}$ is nonempty and closed in $(\mathbb{N}^{\mathbb{N}})^{\mathbb{N}} \cong \mathbb{N}^{\mathbb{N}}$ (since $X$ is Hausdorff), and composing a continuous surjection $\mathbb{N}^{\mathbb{N}} \to F$ with $\beta \mapsto f_0(\beta_0)$ yields a continuous surjection onto $\bigcap_{k=0}^\infty A_k$.
+
+Third, the class $\mathcal{C} = \{S \subseteq \mathbb{N}^{\mathbb{N}} : S \text{ and } \mathbb{N}^{\mathbb{N}} \setminus S \text{ are both analytic}\}$ contains every open subset $U \subseteq \mathbb{N}^{\mathbb{N}}$ (since $U^c$ is closed, and $U$ is a countable union of clopen basic cylinders $[s]$), is closed under complement by symmetry, and is closed under countable unions (since $(\bigcup_k S_k)^c = \bigcap_k S_k^c$). Thus $\mathcal{C}$ is a $\sigma$-algebra containing the topology of $\mathbb{N}^{\mathbb{N}}$, so it contains every Borel subset of $\mathbb{N}^{\mathbb{N}}$.
+
+(2) Fix a coding $\mathrm{code} : \mathbb{N}^{<\omega} \times \mathbb{N}^{<\omega} \to \mathbb{N}$, and for each $\gamma \in \mathbb{N}^{\mathbb{N}}$ define the closed set
+
+\[
+U_\gamma = \bigl\{(\alpha, \beta) \in \mathbb{N}^{\mathbb{N}} \times \mathbb{N}^{\mathbb{N}} : \forall m \in \mathbb{N},\; \gamma\bigl(\mathrm{code}(\alpha \upharpoonright m, \beta \upharpoonright m)\bigr) = 0\bigr\}.
+\]
+
+Every closed set $C \subseteq \mathbb{N}^{\mathbb{N}} \times \mathbb{N}^{\mathbb{N}}$ coincides with $U_{\gamma_C}$ for the sequence $\gamma_C$ given by $\gamma_C(\mathrm{code}(s, t)) = 0$ whenever $([s] \times [t]) \cap C \ne \emptyset$ and $1$ otherwise (any $(\alpha, \beta) \notin C$ has a basic neighborhood $[\alpha \upharpoonright m] \times [\beta \upharpoonright m]$ disjoint from $C$). The diagonal subset $F_{\mathrm{diag}} = \{(\alpha, \beta) : (\alpha, \beta) \in U_\alpha\}$ is closed inside $\mathbb{N}^{\mathbb{N}} \times \mathbb{N}^{\mathbb{N}} \cong \mathbb{N}^{\mathbb{N}}$, so its first projection $\Sigma_{\mathrm{diag}} = \{\alpha : \exists \beta,\, (\alpha, \beta) \in U_\alpha\}$ is analytic and $P_* = \mathbb{N}^{\mathbb{N}} \setminus \Sigma_{\mathrm{diag}}$ is coanalytic. Note $P_* \ne \emptyset$ (for instance $\gamma_\emptyset \in P_*$). If $P_*$ were analytic, there would be a continuous surjection $g : \mathbb{N}^{\mathbb{N}} \to P_*$; its reversed graph $C = \{(g(\beta), \beta) : \beta \in \mathbb{N}^{\mathbb{N}}\}$ is closed in $\mathbb{N}^{\mathbb{N}} \times \mathbb{N}^{\mathbb{N}}$, hence $C = U_{\gamma_C}$ for some $\gamma_C \in \mathbb{N}^{\mathbb{N}}$, yielding the contradiction that $\gamma_C \in P_*$ holds precisely when $\exists \beta,\, (\gamma_C, \beta) \in C = U_{\gamma_C}$, which in turn means $\gamma_C \notin P_*$.
+
+(3) Let $P \subseteq \mathbb{N}^{\mathbb{N}}$ be coanalytic and $Q = \mathbb{N}^{\mathbb{N}} \setminus P$ analytic. If $Q = \emptyset$, the constant map $\Psi(x) = \emptyset \in \mathrm{WF}$ satisfies $\Psi^{-1}(\mathrm{WF}) = \mathbb{N}^{\mathbb{N}} = P$. Otherwise let $f : \mathbb{N}^{\mathbb{N}} \to Q$ be a continuous surjection. For each $x \in \mathbb{N}^{\mathbb{N}}$, define $\Psi(x) \subseteq \mathbb{N}^{<\omega}$ to consist of the empty sequence $()$ together with all nonempty sequences $s = (s_0, \dots, s_{m-1})$ ($m \ge 1$) such that for every $i < m$ there exists $\beta \in [s]$ with $f(\beta)(i) = x(i)$. The set $\Psi(x)$ is prefix-closed (if $s'$ is a prefix of $s$, then $[s] \subseteq [s']$ and $|s'| \le |s|$), so $\Psi(x) \in \mathrm{Tr}$. For each fixed $s \in \mathbb{N}^{<\omega}$, the membership $s \in \Psi(x)$ depends only on $(x(0), \dots, x(|s| - 1))$, so $\Psi : \mathbb{N}^{\mathbb{N}} \to \mathrm{Tr}$ is continuous. If $x = f(\beta) \in Q$, then $\beta \upharpoonright m \in \Psi(x)$ for every $m \ge 1$, so $\Psi(x) \notin \mathrm{WF}$. Conversely, if $\beta \in \mathbb{N}^{\mathbb{N}}$ satisfies $\beta \upharpoonright m \in \Psi(x)$ for every $m \ge 1$, then for each coordinate $i \in \mathbb{N}$ and each $m > i$ there exists $\beta_m \in [\beta \upharpoonright m]$ with $f(\beta_m)(i) = x(i)$; since $\beta_m \to \beta$ and $f$ is continuous, $f(\beta)(i) = x(i)$ for every $i$, so $x = f(\beta) \in Q$. Hence $\Psi^{-1}(\mathrm{WF}) = P$.
+
+Taking $P = P_*$ from (2), if $\mathrm{WF}$ were Borel in $\mathrm{Tr}$ then $P_* = \Psi^{-1}(\mathrm{WF})$ would be Borel and hence analytic by (1), contradiction. Likewise, if $\Phi : \mathrm{Tr} \to X$ is continuous with $\Phi^{-1}(S) = \mathrm{WF}$ and $S$ is coanalytic in a Hausdorff space $X$, then $(\Phi \circ \Psi)^{-1}(S) = P$ for all coanalytic $P \subseteq \mathbb{N}^{\mathbb{N}}$ (so $S$ is $\boldsymbol{\Pi}^1_1$-complete); taking $h = \Phi \circ \Psi_{P_*}$ gives $h^{-1}(S) = P_*$, which prevents $S$ from being Borel (else $P_*$ is Borel) and from being analytic (if $S = g(\mathbb{N}^{\mathbb{N}})$ with $g$ continuous, then $P_*$ is the first projection of the closed set $\{(\alpha, \beta) : h(\alpha) = g(\beta)\}$, hence analytic, contradicting (2)).
+\end{proof}
+
+\begin{proposition}[Cantor-space Wadge hardness and coanalyticity of $\Sigma(\mathcal{Z}_w)$]\label{pro:2.4}
+\leavevmode
+\begin{enumerate}
+\item[\textup{(1)}] Let $S$ be a $\boldsymbol{\Pi}^1_1$-complete subset of a topological space $X$. For every coanalytic subset $Q \subseteq \{0, 1\}^{\mathbb{N}}$, there exists a continuous map $g : \{0, 1\}^{\mathbb{N}} \to X$ with $g^{-1}(S) = Q$.
+\item[\textup{(2)}] For every weight sequence $w$, $\Sigma(\mathcal{Z}_w)$ is coanalytic in $\{0, 1\}^{\mathbb{N}}$ (cf. \cite[Proposition 2.3(ii), p. 3]{BL26}).
+
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) Embed $\iota : \{0, 1\}^{\mathbb{N}} \to \mathbb{N}^{\mathbb{N}}$ continuously via $\iota(x)_n \in \{0, 1\}$. Since $\iota(\{0, 1\}^{\mathbb{N}})$ is closed in $\mathbb{N}^{\mathbb{N}}$, its complement is open and hence analytic by Lemma 2.3(1), while $\iota(\{0, 1\}^{\mathbb{N}} \setminus Q)$ is analytic as a continuous image of an analytic set. Thus $\mathbb{N}^{\mathbb{N}} \setminus \iota(Q) = (\mathbb{N}^{\mathbb{N}} \setminus \iota(\{0, 1\}^{\mathbb{N}})) \cup \iota(\{0, 1\}^{\mathbb{N}} \setminus Q)$ is analytic, so $\iota(Q)$ is coanalytic in $\mathbb{N}^{\mathbb{N}}$; taking $f : \mathbb{N}^{\mathbb{N}} \to X$ continuous with $f^{-1}(S) = \iota(Q)$, the composition $g = f \circ \iota$ satisfies $g^{-1}(S) = Q$.
+
+(2) A point $x \in \{0, 1\}^{\mathbb{N}}$ lies in $\{0, 1\}^{\mathbb{N}} \setminus \Sigma(\mathcal{Z}_w)$ if and only if there exist $y, z \in \{0, 1\}^{\mathbb{N}}$, integers $b_1 \ne b_2$ and $c_1 \ne c_2$ with $y_{b_1} = y_{b_2} = z_{c_1} = z_{c_2} = 1$, and a modulus sequence $N : \mathbb{N} \to \mathbb{N}$ such that for all $r \in \mathbb{N}$ and all $n \ge N(r)$,
+
+\[
+W_{A_x \triangle (A_y + A_z)}(n) \le \frac{W(n)}{r + 1}.
+\]
+
+Because membership $k \in A_x \triangle (A_y + A_z)$ for $k \le n$ depends only on finitely many coordinates $(x_j, y_j, z_j)_{j \le n}$, the set $F \subseteq \mathbb{N}^{\mathbb{N}}$ of sequences $\gamma$ encoding a valid tuple $(b_1, b_2, c_1, c_2, N, x, y, z)$ satisfying all these conditions (with $x_j, y_j, z_j \in \{0, 1\}$) is a countable intersection of clopen sets, hence closed in $\mathbb{N}^{\mathbb{N}}$. The projection $\gamma \mapsto x$ is continuous and maps $F$ onto $\{0, 1\}^{\mathbb{N}} \setminus \Sigma(\mathcal{Z}_w)$, which is therefore analytic. Thus $\Sigma(\mathcal{Z}_w)$ is coanalytic.
+\end{proof}
+
+\section{Parity-Locked Pseudorandom Templates}\label{sec:templates}
+
+For $a, L, M, g \in \mathbb{N}$, define the even and odd residue slots
+
+\[
+E(a, L, M, g) = \bigl\{n \in [a, a + L) : n \bmod M = g \text{ and } n \bmod 2 = 0\bigr\},
+\]
+
+\[
+O(a, L, M, g) = \bigl\{n \in [a, a + L) : n \bmod M = g \text{ and } n \bmod 2 = 1\bigr\}.
+\]
+
+When $M \ge 1$ is odd and $g < M$, $\gcd(M, 2) = 1$, so every block $[a + 2 M t, a + 2 M (t + 1))$ ($0 \le t < \lfloor L / (2 M) \rfloor$) contributes a unique element to $E(a, L, M, g)$ and a unique element to $O(a, L, M, g)$; in particular $|E(a, L, M, g)| \ge \lfloor L / (2 M) \rfloor$.
+
+\begin{lemma}[Elementary binomial-tail bound]\label{lem:3.1}
+For every finite set $E$, every integer $t \ge 1$, and every integer $r \le \lfloor |E| / 2^{2 t + 4} \rfloor$, one has $|\{D \subseteq E : |D| \le r\}| \le 4 \cdot 2^{\lfloor |E| / t \rfloor}$.
+
+\end{lemma}
+\begin{proof}
+Write $K = |E|$ and $\lambda = 2^{2 t + 2} \ge 1$. Since $\lambda^{r - |D|} \ge 1$ whenever $|D| \le r$, expanding $(1 + \lambda^{-1})^K = \sum_{D \subseteq E} \lambda^{-|D|}$ gives
+
+\[
+\bigl|\{D \subseteq E : |D| \le r\}\bigr| \le \sum_{D \subseteq E} \lambda^{r - |D|} = \lambda^r (1 + \lambda^{-1})^K.
+\]
+
+For every integer $m \ge 1$, $\binom{m}{k} m^{-k} \le \prod_{i=1}^k i^{-1} \le 2^{-(k-1)}$ ($1 \le k \le m$), hence $(1 + 1/m)^m \le 1 + \sum_{k=1}^m 2^{-(k-1)} < 3 < 4$. Applying this with $m = \lambda$ and using $K \le \lambda (\lfloor K / \lambda \rfloor + 1)$ yields $(1 + \lambda^{-1})^K \le 4^{\lfloor K / \lambda \rfloor + 1} = 4 \cdot 2^{2 \lfloor K / \lambda \rfloor}$. Moreover, $\lambda^r = 2^{(2 t + 2) r}$, and using $r \le K / 2^{2 t + 4}$ together with $t (2 t + 2) \le 2^{2 t + 3}$ and $4 t \le 2^{2 t + 2}$ (both immediate by induction on $t \ge 1$), we obtain $(2 t + 2) r + 2 \lfloor K / \lambda \rfloor \le K / (2 t) + K / (2 t) = K / t$, hence $(2 t + 2) r + 2 \lfloor K / \lambda \rfloor \le \lfloor K / t \rfloor$ as the left-hand side is an integer. Thus $|\{D \subseteq E : |D| \le r\}| \le 4 \cdot 2^{\lfloor K / t \rfloor}$.
+\end{proof}
+
+\begin{lemma}[Second-moment shift-covering bound]\label{lem:3.2}
+Let $a, L, M, g, R, q_{\max}, m \in \mathbb{N}$ with $M \ge 1$ odd and $g < M$, and let $q : \{0, \dots, R - 1\} \to \mathbb{N}$ be an injective family of odd integers with $q_s \le q_{\max}$. Put $E_0 = E(a, L, M, g)$ and $O' = \{n \in O(a, L, M, g) : n \ge a + q_{\max}\}$. Let $\mathcal{B}_{\mathrm{cov}}$ be the family of subsets $Z \subseteq E_0$ for which there exists a nonempty subset $S \subseteq \{0, \dots, R - 1\}$ with $q_s \equiv 0 \pmod M$ for all $s \in S$ and
+
+\[
+\bigl|\{n \in O' : \forall s \in S,\; n - q_s \notin Z\}\bigr| \ge \frac{L}{2^{|S|}} + \frac{L}{2^m}.
+\]
+
+If $4 \cdot 2^{R + 2 m} (2 q_{\max} + 1) < L$, then $|\mathcal{B}_{\mathrm{cov}}| < 2^{|E_0|} / 4$.
+
+\end{lemma}
+\begin{proof}
+Fix any nonempty $S \subseteq \{0, \dots, R - 1\}$ with $q_s \equiv 0 \pmod M$ for all $s \in S$, and put $k = |S| \ge 1$. For every $n \in O'$ and $s \in S$, $n - q_s$ lies in $[a, a + L)$, satisfies $(n - q_s) \bmod M = g$, and is even (odd minus odd), so the shifted set $F_n = \{n - q_s : s \in S\}$ is a $k$-element subset of $E_0$ (by injectivity of $q$). Write $X_n(Z) = \mathbf{1}_{\{F_n \cap Z = \emptyset\}}$ and $Y_S(Z) = \sum_{n \in O'} X_n(Z)$. Summing over all $Z \subseteq E_0$ gives $2^{-|E_0|} \sum_{Z \subseteq E_0} X_n(Z) = 2^{-k}$, so $\mu_S = 2^{-|E_0|} \sum_Z Y_S(Z) = |O'| \cdot 2^{-k} \le L \cdot 2^{-k}$.
+
+For any pair $(n_1, n_2) \in O' \times O'$, we have $2^{-|E_0|} \sum_Z X_{n_1}(Z) X_{n_2}(Z) = 2^{-|F_{n_1} \cup F_{n_2}|}$. If $|n_1 - n_2| > q_{\max}$, then $F_{n_1} \cap F_{n_2} = \emptyset$ (since $0 \le q_s \le q_{\max}$), so $|F_{n_1} \cup F_{n_2}| = 2 k$ and the covariance term $2^{-|F_{n_1} \cup F_{n_2}|} - 2^{-2 k}$ vanishes. If $|n_1 - n_2| \le q_{\max}$, then $|F_{n_1} \cup F_{n_2}| \ge k$, so $2^{-|F_{n_1} \cup F_{n_2}|} - 2^{-2 k} \le 2^{-k} \le 1$; for each $n_1 \in O'$ there are at most $2 q_{\max} + 1$ choices of $n_2 \in O'$ with $|n_1 - n_2| \le q_{\max}$. Expanding $(Y_S(Z) - \mu_S)^2$ therefore gives
+
+\[
+2^{-|E_0|} \sum_{Z \subseteq E_0} \bigl(Y_S(Z) - \mu_S\bigr)^2 \le (2 q_{\max} + 1) |O'| \le (2 q_{\max} + 1) L.
+\]
+
+Whenever $Y_S(Z) \ge L \cdot 2^{-k} + L \cdot 2^{-m} \ge \mu_S + L \cdot 2^{-m}$, we have $(Y_S(Z) - \mu_S)^2 \ge L^2 \cdot 2^{-2 m}$, so
+
+\[
+\bigl|\{Z \subseteq E_0 : Y_S(Z) \ge L \cdot 2^{-k} + L \cdot 2^{-m}\}\bigr| \le 2^{|E_0|} \cdot \frac{(2 q_{\max} + 1) \cdot 2^{2 m}}{L}.
+\]
+
+Summing over all at most $2^R$ valid subsets $S$ yields $|\mathcal{B}_{\mathrm{cov}}| \le 2^{|E_0|} \cdot 2^{R + 2 m} (2 q_{\max} + 1) / L < 2^{|E_0|} / 4$.
+\end{proof}
+
+Define the explicit integer exponents
+
+\begin{equation*}
+\begin{aligned}
+\delta_{\mathrm{exp}}(M) &= 131072 M + 32, &
+\varepsilon_{\mathrm{exp}}(M) &= \delta_{\mathrm{exp}}(M) + 4,\\
+\delta_{\mathrm{lock2}} &= 4128, &
+\kappa_{\mathrm{lock}} &= \delta_{\mathrm{exp}}(1) + \delta_{\mathrm{lock2}} + 16 = 135248.
+\end{aligned}
+\end{equation*}
+
+\begin{proposition}[Existence of parity-locked templates]\label{pro:3.3}
+Let $N, R, q_{\max}, m \in \mathbb{N}$, and let $q : \{0, \dots, R - 1\} \to \mathbb{N}$ be an injective map into the odd natural numbers satisfying $q_s \le q_{\max}$ for every $s < R$.
+
+\begin{enumerate}
+\item[\textup{(1)}] (First lock and general gadget template.) Let $a, L, M, g \in \mathbb{N}$ satisfy $M \ge 1$ odd, $g < M$, $N \le 128 L$, $160 M \le L$, and $4 \cdot 2^{R + 2 m} (2 q_{\max} + 1) < L$. Then there exists $Z \subseteq E_0 = E(a, L, M, g)$ such that:
+\begin{itemize}
+\item for every nonempty $S \subseteq \{0, \dots, R - 1\}$ with $q_s \equiv 0 \pmod M$ for all $s \in S$,
+\[
+\bigl|\{n \in O(a, L, M, g) : n \ge a + q_{\max} \text{ and } \forall s \in S,\, n - q_s \notin Z\}\bigr|
+  < \frac{L}{2^{|S|}} + \frac{L}{2^m}; \text{ and}
+\]
+\item for all $P, Q \subseteq [0, 16 N)$ with $|P|, |Q| \le \lfloor N / 2^{\delta_{\mathrm{exp}}(M)} \rfloor$, one has $|Z \triangle ((P + Q) \cap E_0)| > \lfloor N / 2^{\varepsilon_{\mathrm{exp}}(M)} \rfloor$.
+
+\end{itemize}
+\item[\textup{(2)}] (Second lock template with short-interval core rigidity.) Assume $128 \mid N$, $N \ge 16384$, and $4 \cdot 2^{R + 2 m} (2 q_{\max} + 1) < N / 16$. Put $E_2 = E(3 N, N / 16, 1, 0)$. Then there exists $Z_2 \subseteq E_2$ such that:
+\begin{itemize}
+\item for every nonempty subset $S \subseteq \{0, \dots, R - 1\}$,
+\[
+\bigl|\{n \in O(3 N, N / 16, 1, 0) : n \ge 3 N + q_{\max} \text{ and } \forall s \in S,\, n - q_s \notin Z_2\}\bigr|
+  < \frac{N / 16}{2^{|S|}} + \frac{N / 16}{2^m}; \text{ and}
+\]
+\item for all $B_0, C_2, B_{\mathrm{mid}}, C_{\mathrm{err}} \subseteq [0, 4 N)$ of cardinalities at most $\lfloor N / 2^{\delta_{\mathrm{lock2}}} \rfloor$, every $x < 2 N$, and every $C_{\mathrm{core}} \subseteq [x, x + N / 128)$ (of arbitrary cardinality),
+
+\[
+\bigl|Z_2 \triangle \bigl(((B_0 + C_2) \cup (B_{\mathrm{mid}} + (C_{\mathrm{core}} \cup C_{\mathrm{err}}))) \cap E_2\bigr)\bigr| > \Bigl\lfloor \frac{N}{2^{\delta_{\mathrm{lock2}}}} \Bigr\rfloor.
+\]
+
+\end{itemize}
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) Here $K = |E_0| \ge \lfloor L / (2 M) \rfloor \ge 80$ and $N \le 128 L \le 512 M K$. Put $U = [0, 16 N)$, $r_{\mathrm{fac}} = \lfloor N / 2^{\delta_{\mathrm{exp}}(M)} \rfloor$, and $r_{\mathrm{err}} = \lfloor N / 2^{\varepsilon_{\mathrm{exp}}(M)} \rfloor$. With $t_1 = 65536 M$, we have $2 t_1 + 4 \le \delta_{\mathrm{exp}}(M)$ and $r_{\mathrm{fac}} \le |U| / 2^{2 t_1 + 4}$, so Lemma 3.1 bounds $|\mathcal{S}| = |\{P \subseteq U : |P| \le r_{\mathrm{fac}}\}| \le 4 \cdot 2^{\lfloor 16 N / (65536 M) \rfloor} \le 4 \cdot 2^{\lfloor K / 8 \rfloor}$ (as $16 N / (65536 M) = N / (4096 M) \le K / 8$). Similarly, $r_{\mathrm{err}} \le \lfloor K / 2^{12} \rfloor$, so for each $T \subseteq E_0$ Lemma 3.1 (with $t = 4$) plus the injection $Z \mapsto Z \triangle T$ gives $|\{Z \subseteq E_0 : |Z \triangle T| \le r_{\mathrm{err}}\}| \le 4 \cdot 2^{\lfloor K / 4 \rfloor}$. Thus the union $\mathcal{B}_{\mathrm{rig}}$ of these Hamming balls over all $(P, Q) \in \mathcal{S} \times \mathcal{S}$ has size at most $64 \cdot 2^{K/8 + K/8 + K/4} = 2^{K/2 + 6} < \frac{1}{2} \cdot 2^K$ (since $K \ge 80$). Combining with $|\mathcal{B}_{\mathrm{cov}}| < \frac{1}{4} \cdot 2^K$ from Lemma 3.2 yields $|\mathcal{B}_{\mathrm{cov}} \cup \mathcal{B}_{\mathrm{rig}}| < 2^K$, so any $Z \in \mathcal{P}(E_0) \setminus (\mathcal{B}_{\mathrm{cov}} \cup \mathcal{B}_{\mathrm{rig}})$ has both properties.
+
+(2) Here $K = |E_2| = N / 32 \ge 512$ and $r = \lfloor N / 2^{4128} \rfloor$. Applying Lemma 3.1 with $t = 2048$ on $[0, 4 N)$ (noting $2 \cdot 2048 + 4 = 4100 \le 4128$ and $\lfloor 4 N / 2048 \rfloor = \lfloor N / 512 \rfloor = \lfloor K / 16 \rfloor$) bounds the number of choices for each of $B_0, C_2, B_{\mathrm{mid}}, C_{\mathrm{err}}$ by $4 \cdot 2^{\lfloor K / 16 \rfloor}$, so all four together have at most $256 \cdot 2^{4 \lfloor K / 16 \rfloor} \le 256 \cdot 2^{K / 4}$ choices. The number of pairs $(x, C_{\mathrm{core}})$ with $x < 2 N$ and $C_{\mathrm{core}} \subseteq [x, x + N / 128)$ is at most $2 N \cdot 2^{N / 128} = 2 N \cdot 2^{K / 4}$, because the width $N / 128$ is strictly one quarter of $K = N / 32$. For each resulting candidate set $T \subseteq E_2$, Lemma 3.1 (with $t = 8$, as $r \le \lfloor K / 2^{20} \rfloor$) bounds the Hamming ball of radius $r$ around $T$ by $4 \cdot 2^{\lfloor K / 8 \rfloor}$. Multiplying these counts yields
+
+\[
+|\mathcal{B}_{\mathrm{rig}}| \le (256 \cdot 2^{K / 4}) \cdot (2 N \cdot 2^{K / 4}) \cdot (4 \cdot 2^{K / 8}) = 2048 N \cdot 2^{5 K / 8} < \frac{1}{2} \cdot 2^K
+\]
+
+for all $N \ge 16384$ (since $3 K / 8 = 3 N / 256 \ge 192$ exceeds $\log_2(4096 N)$). Together with $|\mathcal{B}_{\mathrm{cov}}| < \frac{1}{4} \cdot 2^K$ from Lemma 3.2, a valid $Z_2 \subseteq E_2$ exists.
+\end{proof}
+
+\section{\texorpdfstring{Golomb-Ruler $\{1, 3, 7, 12\}$ Isolation and Modular Gadget Extraction}{Golomb-Ruler 1, 3, 7, 12 Isolation and Modular Gadget Extraction}}\label{sec:golomb}
+
+For a scale $N$ divisible by $128$, define the active region of $[N, 16 N)$ to be the union of the four windows
+
+\[
+W_1(N) = [N, N + N/128), \quad W_2(N) = [3 N, 3 N + N/16),
+\]
+
+\[
+W_3(N) = [7 N, 7 N + N/4), \quad W_4(N) = [12 N, 12 N + N/4).
+\]
+
+\begin{lemma}[Golomb-ruler $\{1, 3, 7, 12\}$ factor isolation]\label{lem:4.1}
+Let $A, B, C \subseteq \mathbb{N}$ and $N, N_{\mathrm{prev}} \in \mathbb{N}$ satisfy $128 \mid N$, $N \ge 2^{\kappa_{\mathrm{lock}} + 8}$, and $13 N_{\mathrm{prev}} \le N / 2^{\kappa_{\mathrm{lock}}}$. Assume:
+
+\begin{enumerate}
+\item[\textup{(1)}] $A \cap [0, N) \subseteq [0, 13 N_{\mathrm{prev}})$ and $A \cap [N, 16 N) \subseteq W_1(N) \cup W_2(N) \cup W_3(N) \cup W_4(N)$;
+\item[\textup{(2)}] $A \cap E(N, N/128, 1, 0) = Z_1$ and $A \cap E(3 N, N/16, 1, 0) = Z_2$, where $Z_1$ and $Z_2$ satisfy the sumset-rigidity conclusions of Proposition 3.3(1) (for $M = 1$) and Proposition 3.3(2), respectively;
+\item[\textup{(3)}] there exist $b_{\min} \in B$ and $c_{\min} \in C$ with $b_{\min} < N / 256$ and $c_{\min} < N / 256$; and
+\item[\textup{(4)}] writing $D = A \triangle (B + C)$, one has $|D \cap [0, 16 N]| \le N / 2^{\kappa_{\mathrm{lock}}}$.
+
+Then at least one of $X \in \{B, C\}$ satisfies both $X \cap [N/8, 51 N/4) = \emptyset$ and $|X \cap [0, N/8)| \le 13 N_{\mathrm{prev}} + |D \cap [0, 16 N]|$.
+
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+First observe that $|B \cap [0, N/8)| \le 13 N_{\mathrm{prev}} + |D \cap [0, 16 N]|$: for every $b \in B \cap [0, N/8)$, either $b < 13 N_{\mathrm{prev}}$, or $b + c_{\min} \in [13 N_{\mathrm{prev}}, N/8 + N/256) \subseteq [13 N_{\mathrm{prev}}, N)$, which is disjoint from $A$ by (1) and therefore injects into $(B + C) \setminus A \subseteq D \cap [0, 16 N]$. By symmetry, $|C \cap [0, N/8)| \le 13 N_{\mathrm{prev}} + |D \cap [0, 16 N]|$. Since $13 N_{\mathrm{prev}} \le N / 2^{\kappa_{\mathrm{lock}}}$ and $|D \cap [0, 16 N]| \le N / 2^{\kappa_{\mathrm{lock}}}$, both quantities are at most $2 (N / 2^{\kappa_{\mathrm{lock}}}) \le N / 2^{\delta_{\mathrm{lock2}}}$.
+
+Next apply the rigidity of $Z_1$ on $W_1(N) = [N, N + N/128)$. Set $P_1 = B \cap [0, N + N/128)$ and $Q_1 = C \cap [0, N + N/128)$. Since $(B + C) \cap W_1(N) = (P_1 + Q_1) \cap W_1(N)$ and $|D \cap [0, 16 N]| \le N / 2^{\kappa_{\mathrm{lock}}} \le N / 2^{\varepsilon_{\mathrm{exp}}(1)}$, the sets $P_1$ and $Q_1$ cannot both have cardinality at most $\lfloor N / 2^{\delta_{\mathrm{exp}}(1)} \rfloor$. By symmetry between $B$ and $C$, we may assume $|Q_1| > \lfloor N / 2^{\delta_{\mathrm{exp}}(1)} \rfloor$. We prove $B \cap [N/8, 51 N/4) = \emptyset$.
+
+\begin{enumerate}
+\item[\textup{(1)}] \emph{Concentration of $Q_1$ in a core interval of width $N / 128$ and first gap elimination.} Set
+
+\[
+C_{\mathrm{core}} = C \cap [N - b_{\min},\, N + N/128 - b_{\min}), \qquad C_{\mathrm{err}} = Q_1 \setminus C_{\mathrm{core}}.
+\]
+
+Every $c \in C_{\mathrm{err}}$ either satisfies $c < N/8$ (at most $13 N_{\mathrm{prev}} + |D \cap [0, 16 N]|$ points) or satisfies $N/8 \le c < N + N/128$ with $b_{\min} + c \notin W_1(N)$, in which case $b_{\min} + c$ falls in $[N/8, N) \cup [N + N/128, 3 N) \subseteq \mathbb{N} \setminus A$ (at most $|D \cap [0, 16 N]|$ points). Hence $|C_{\mathrm{err}}| \le 13 N_{\mathrm{prev}} + 2 |D \cap [0, 16 N]| \le 3 (N / 2^{\kappa_{\mathrm{lock}}}) \le \lfloor N / 2^{\delta_{\mathrm{lock2}}} \rfloor$, and subtracting from $|Q_1| > \lfloor N / 2^{\delta_{\mathrm{exp}}(1)} \rfloor$ gives $|C_{\mathrm{core}}| > |D \cap [0, 16 N]|$. Consequently, for every $b \in B$ with $b + N + N/128 \le 16 N$, the translate $b + C_{\mathrm{core}} \subseteq [b + N - N/256, b + N + N/128)$ has cardinality exceeding $|D \cap [0, 16 N]|$ and must therefore meet $W_1(N) \cup W_2(N) \cup W_3(N) \cup W_4(N)$. In particular, $B \cap [N/8, 4 N)$ is contained in the narrow band $J_{\mathrm{mid}} = [2 N - N/128, 2 N + N/16 + N/256)$ near $2 N$.
+
+\item[\textup{(2)}] \emph{Second-lock rigidity forces a second dense slice of $C$ near $3 N$.} Put $B_0 = B \cap [0, N/8)$, $B_{\mathrm{mid}} = B \cap J_{\mathrm{mid}}$, and $C_2 = C \cap [N + N/128, 4 N)$. Every element of $(B + C) \cap E_2$ (where $E_2 = E(3 N, N/16, 1, 0)$) lies in $(B_0 + C_2) \cup (B_{\mathrm{mid}} + (C_{\mathrm{core}} \cup C_{\mathrm{err}}))$, because $B_0 + Q_1 \subseteq [0, 9 N/8 + N/128)$ is disjoint from $E_2$ and $B_{\mathrm{mid}} + C_2 \subseteq [3 N, \infty)$ has every $c \ge N + N/8$ above $E_2$ (while any $c \in [N + N/128, 4 N)$ contributing to $B_{\mathrm{mid}} + c \in E_2$ can be included by enlarging $C_{\mathrm{err}}$ with $C \cap [N + N/128, 2 N)$, which likewise maps into $[N + N/128, 3 N) \subseteq \mathbb{N} \setminus A$ under $c \mapsto b_{\min} + c$ and keeps $|C_{\mathrm{err}}| \le 4 (N / 2^{\kappa_{\mathrm{lock}}}) \le \lfloor N / 2^{\delta_{\mathrm{lock2}}} \rfloor$). Moreover, for every $b \in B_{\mathrm{mid}}$ we have $b + c_{\min} \in [2 N - N/128, 2 N + N/16 + N/128) \subseteq [N + N/128, 3 N) \subseteq \mathbb{N} \setminus A$, so $|B_{\mathrm{mid}}| \le |D \cap [0, 16 N]| \le \lfloor N / 2^{\delta_{\mathrm{lock2}}} \rfloor$. Since $C_{\mathrm{core}} \subseteq [x, x + N/128)$ with $x = N - b_{\min} < 2 N$ and $|D \cap [0, 16 N]| \le \lfloor N / 2^{\delta_{\mathrm{lock2}}} \rfloor$, the second-lock rigidity of $Z_2$ implies $|C_2| > \lfloor N / 2^{\delta_{\mathrm{lock2}}} \rfloor > 2 |D \cap [0, 16 N]|$. Every $c \in C_2$ outside $C_{\mathrm{near3}} = C \cap [3 N - b_{\min}, 3 N + N/16 - b_{\min})$ sends $b_{\min} + c$ into the empty gaps $[N + N/128, 3 N) \cup [3 N + N/16, 7 N)$ (at most $|D \cap [0, 16 N]|$ points), so $|C_{\mathrm{near3}}| > |D \cap [0, 16 N]|$.
+
+\item[\textup{(3)}] \emph{Golomb-ruler elimination of $B \cap [N/8, 51 N/4)$.} Let $b \in B \cap [N/8, 51 N/4)$. Testing $b + C_{\mathrm{core}} \subseteq [b + N - N/256, b + N + N/128)$ (which lies inside $[N, 16 N)$ because $b < 51 N/4$) against $A \cap [N, 16 N)$ restricts $b$ to three narrow bands, on each of which $b + C_{\mathrm{near3}}$ falls entirely inside an empty gap of $[N, 16 N) \setminus A$:
+\begin{itemize}
+\item if $b \in [2 N - N/128, 2 N + N/16 + N/256)$, then $b + C_{\mathrm{near3}} \subseteq [3 N + N/16, 7 N)$;
+\item if $b \in [6 N - N/128, 6 N + N/4 + N/256)$, then $b + C_{\mathrm{near3}} \subseteq [7 N + N/4, 12 N)$;
+\item if $b \in [11 N - N/128, 11 N + N/4 + N/256)$, then $b + C_{\mathrm{near3}} \subseteq [12 N + N/4, 16 N)$.
+
+In each case $|b + C_{\mathrm{near3}}| = |C_{\mathrm{near3}}| > |D \cap [0, 16 N]|$ injects into $(B + C) \setminus A \subseteq D \cap [0, 16 N]$, a contradiction. Therefore $B \cap [N/8, 51 N/4) = \emptyset$.
+\end{itemize}
+\end{enumerate}
+\end{proof}
+
+\begin{lemma}[Modular relation extraction from a locked gadget window]\label{lem:4.2}
+Let $a \in \{7 N, 12 N\}$ with $N \ge 256$, let $M \ge 1$ and $G \subseteq [0, M)$, and let $Z \subseteq E_0 = E(a, N/4, M, g)$ satisfy the sumset-rigidity condition of Proposition 3.3(1). Suppose $A, B_0, Y \subseteq \mathbb{N}$ satisfy:
+
+\begin{enumerate}
+\item[\textup{(1)}] (collared residue constraint) every $n \in A \cap [a - N/8, a + N/4 + N/64)$ satisfies $a \le n < a + N/4$ and $n \bmod M \in G$, and for every $n \in E_0$, $n \in A \iff n \in Z$;
+\item[\textup{(2)}] (factor isolation) $0 \in B_0$, $b_* \in B_0$ with $b_* < N / 64$, $B_0 \cap [N/8, a + N/4) = \emptyset$, and $|B_0 \cap [0, N/8)| \le N / 2^{\delta_{\mathrm{exp}}(M)}$; and
+\item[\textup{(3)}] (error bound) $|(A \triangle (B_0 + Y)) \cap [0, 16 N]| \le N / 2^{\varepsilon_{\mathrm{exp}}(M)}$.
+
+Then there exist $b' \in B_0$ and $y_0 \in G$ such that $(b_* + y_0) \bmod M \in G$ and $(b' + y_0) \bmod M = g$.
+
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Write $D = A \triangle (B_0 + Y)$ and suppose for contradiction that no such $(b', y_0)$ exists. Put $P = B_0 \cap [0, N/8) \subseteq [0, 16 N)$ and
+
+\[
+Q = \bigl\{c \in Y \cap [a - N/8, a + N/4) : c \bmod M \notin G \text{ or } (b_* + c) \bmod M \notin G\bigr\} \subseteq [0, 16 N).
+\]
+
+For every $c \in Y \cap [a - N/8, a + N/4)$, if $c \bmod M \notin G$ then $0 + c = c \in (B_0 + Y) \setminus A$ by (1) (and $c < 16 N$), while if $(b_* + c) \bmod M \notin G$ then $b_* + c \in [a - N/8, a + N/4 + N/64)$ (as $b_* < N/64$), so $b_* + c \in (B_0 + Y) \setminus A$ by (1) (and $b_* + c < 16 N$). Since $c \mapsto c$ and $c \mapsto b_* + c$ are injective, $|Q| \le 2 |D \cap [0, 16 N]| \le 2 (N / 2^{\delta_{\mathrm{exp}}(M) + 4}) \le N / 2^{\delta_{\mathrm{exp}}(M)}$, while $|P| \le N / 2^{\delta_{\mathrm{exp}}(M)}$ by (2).
+
+We claim $(B_0 + Y) \cap E_0 = (P + Q) \cap E_0$. The inclusion $\supseteq$ is immediate since $P \subseteq B_0$ and $Q \subseteq Y$. Conversely, if $n = b' + c \in E_0$ with $b' \in B_0$ and $c \in Y$, then $b' \le n < a + N/4$, so $b' < N/8$ by (2) (giving $b' \in P$) and $c = n - b' \in [a - N/8, a + N/4)$; if $c \notin Q$, then $y_0 = c \bmod M \in G$ would satisfy $(b_* + y_0) \bmod M = (b_* + c) \bmod M \in G$ and $(b' + y_0) \bmod M = (b' + c) \bmod M = n \bmod M = g$, contradicting our assumption. Hence $c \in Q$ and $n \in P + Q$.
+
+Finally, (1) implies $Z \triangle ((P + Q) \cap E_0) = Z \triangle ((B_0 + Y) \cap E_0) \subseteq D \cap [0, 16 N]$, so $|Z \triangle ((P + Q) \cap E_0)| \le N / 2^{\varepsilon_{\mathrm{exp}}(M)}$, contradicting the rigidity of $Z$.
+\end{proof}
+
+\section{Prime-CRT Ancestor-Chain Gadgets: Completeness and Soundness}\label{sec:crt}
+
+\subsection{Tree coding and the prime Chinese remainder system}\label{subsec:coding}
+
+Using Cantor's pairing bijection $\pi : \mathbb{N} \times \mathbb{N} \to \mathbb{N}$, encode $\mathbb{N}^{<\omega}$ bijectively into $\mathbb{N}$ via $\mathrm{enc}(()) = 0$ and $\mathrm{enc}(s^\frown a) = \pi(\mathrm{enc}(s), a) + 1$, with inverse $\mathrm{dec} : \mathbb{N} \to \mathbb{N}^{<\omega}$. For every $j \ge 1$, its parent code $\mathrm{par}(j) = \pi_1(j - 1)$ satisfies $0 \le \mathrm{par}(j) < j$, and $\mathrm{dec}(j)$ appends $\pi_2(j - 1)$ to $\mathrm{dec}(\mathrm{par}(j))$. Define the reflexive non-root ancestor set $\mathrm{Anc}^*(j)$ recursively by $\mathrm{Anc}^*(0) = \emptyset$ and $\mathrm{Anc}^*(j) = \{j\} \cup \mathrm{Anc}^*(\mathrm{par}(j))$ for $j \ge 1$; thus every $i \in \mathrm{Anc}^*(j)$ satisfies $1 \le i \le j$, and along any infinite sequence $\alpha \in \mathbb{N}^{\mathbb{N}}$ with branch codes $\mathrm{bc}_\alpha(t) = \mathrm{enc}(\alpha(0), \dots, \alpha(t - 1))$ we have $\mathrm{bc}_\alpha(0) = 0$, $\mathrm{par}(\mathrm{bc}_\alpha(t + 1)) = \mathrm{bc}_\alpha(t)$, $1 \le \mathrm{bc}_\alpha(1) < \mathrm{bc}_\alpha(2) < \dots$, and $\mathrm{Anc}^*(\mathrm{bc}_\alpha(t)) = \{\mathrm{bc}_\alpha(1), \dots, \mathrm{bc}_\alpha(t)\}$. For a subset $T \subseteq \mathbb{N}^{<\omega}$ and $r \in \mathbb{N}$, call $r$ \emph{$T$-valid} if $r \ge 1$ and $\mathrm{dec}(i) \in T$ for every $i \in \mathrm{Anc}^*(r)$ (when $T$ is a prefix-closed tree, this is equivalent to $r \ge 1$ and $\mathrm{dec}(r) \in T$). Conversely, if $(j_n)_{n \ge 0}$ is any sequence of $T$-valid codes with $\mathrm{par}(j_{n+1}) = j_n$ for all $n \ge 0$, splicing the finite prefixes $\mathrm{dec}(j_n) \in T$ yields an infinite branch $\alpha \in \mathbb{N}^{\mathbb{N}}$ of $T$.
+
+\begin{definition}[Prime-CRT shift system]\label{def:5.1}
+A \emph{CRT shift system} consists of sequences $p, \ell, q : \mathbb{N} \to \mathbb{N}$ such that $\ell_0 = 5$, $p_j$ is prime for all $j \ge 1$, $\ell_k$ is prime for all $k \ge 0$, and for every $j \ge 1$:
+
+\begin{enumerate}
+\item[\textup{(1)}] \emph{(growth)} $p_j > 32 (j + 2)^2 \cdot 11$, $p_j > 2^j (2 j + 4)^{2 j + 4}$, $p_j > 32 (j + 2)^2 q_i$ for all $1 \le i < j$, $p_j > 32 (j + 2)^2 \ell_k$ for all $0 \le k < j$, $\ell_j > p_j$, and $q_j > 32 (j + 2)^2 \ell_j$;
+\item[\textup{(2)}] \emph{(congruences)} $q_j \equiv 1 \pmod 2$, $q_j \equiv 0 \pmod{11}$, $q_j \equiv 1 \pmod{p_j}$, $q_j \equiv 0 \pmod{p_i}$ for all $1 \le i < j$, $q_j \equiv 1 \pmod{\ell_{\mathrm{par}(j)}}$, and $q_j \equiv 0 \pmod{\ell_k}$ for all $0 \le k \le j$ with $k \ne \mathrm{par}(j)$.
+
+\end{enumerate}
+\end{definition}
+In particular, $5 = \ell_0 < 11 < p_1 < \ell_1 < q_1 < p_2 < \ell_2 < q_2 < \dots$, and for any finite prefix $(p_i, \ell_i, q_i)_{1 \le i < j}$ and any prescribed lower bound $F_j \in \mathbb{N}$, Euclid's theorem gives primes $p_j$ and $\ell_j$ satisfying (1), after which the Chinese remainder theorem for the pairwise distinct primes $\{2, 11\} \cup \{p_i : 1 \le i \le j\} \cup \{\ell_k : 0 \le k \le j\}$ supplies an integer $q_j > \max(F_j, 32 (j + 2)^2 \ell_j)$ satisfying (2) (adding a suitable multiple of the modulus product).
+
+\subsection{Modular gadgets and algebraic completeness}\label{subsec:algcomp}
+
+Fix a CRT shift system $(p, \ell, q)$, a tree $T \subseteq \mathbb{N}^{<\omega}$, and $j \ge 1$. Let $V_T(j) = \{r \in [1, j] : r \text{ is } T\text{-valid}\}$, and write $X \oplus_M Y = \{(x + y) \bmod M : x \in X,\, y \in Y\}$.
+
+\begin{itemize}
+\item \textbf{Self-consistency gadget $\mathrm{self}(j)$.} Set $M^{\mathrm{self}}_j = 11 p_j$ (odd), and for each $r \in \mathbb{N}$ define
+
+\[
+H^{\mathrm{self}}_j(r) = \{0\} \cup \bigl\{q_i \bmod M^{\mathrm{self}}_j : i \in \mathrm{Anc}^*(r)\bigr\}, \qquad G_2^{\mathrm{self}}(T, j) = \bigoplus_{r \in V_T(j)} \bigl(H^{\mathrm{self}}_j(r) \oplus_{M^{\mathrm{self}}_j} H^{\mathrm{self}}_j(r)\bigr).
+\]
+
+For $r_* \in V_T(j)$, define the complementary factor
+\[
+K_2^{\mathrm{self}}(T, j, r_*) = H^{\mathrm{self}}_j(r_*) \oplus_{M^{\mathrm{self}}_j}
+  \bigoplus_{r \in V_T(j) \setminus \{r_*\}}
+  \bigl(H^{\mathrm{self}}_j(r) \oplus_{M^{\mathrm{self}}_j} H^{\mathrm{self}}_j(r)\bigr).
+\]
+
+\item \textbf{Child-extension gadget $\mathrm{ext}(j)$.} Set $M^{\mathrm{ext}}_j = 11 p_j \ell_j$ (odd). Since $\gcd(11 p_j, \ell_j) = 1$, let $e_j \in [0, M^{\mathrm{ext}}_j)$ be the unique residue satisfying $e_j \equiv 0 \pmod{11 p_j}$ and $e_j \equiv 1 \pmod{\ell_j}$, and let $g_*(j) = (2 e_j) \bmod M^{\mathrm{ext}}_j$ (so $g_*(j) \equiv 0 \pmod{11 p_j}$ and $g_*(j) \equiv 2 \pmod{\ell_j}$). Define
+
+\[
+H^{\mathrm{ext}}_j(r) = \begin{cases} \{0\} \cup \{q_i \bmod M^{\mathrm{ext}}_j : i \in \mathrm{Anc}^*(r)\} & \text{if } r \ne j, \\ \{0, e_j\} \cup \{q_i \bmod M^{\mathrm{ext}}_j : i \in \mathrm{Anc}^*(j)\} & \text{if } r = j, \end{cases}
+\]
+
+and define $G_2^{\mathrm{ext}}(T, j) = \bigoplus_{r \in V_T(j)}
+(H^{\mathrm{ext}}_j(r) \oplus_{M^{\mathrm{ext}}_j} H^{\mathrm{ext}}_j(r))$ together with
+\[
+K_2^{\mathrm{ext}}(T, j, r_*) = H^{\mathrm{ext}}_j(r_*) \oplus_{M^{\mathrm{ext}}_j}
+  \bigoplus_{r \in V_T(j) \setminus \{r_*\}}
+  \bigl(H^{\mathrm{ext}}_j(r) \oplus_{M^{\mathrm{ext}}_j} H^{\mathrm{ext}}_j(r)\bigr).
+\]
+
+Note that every element $g \in G_2^{\mathrm{self}}(T, j)$ satisfies $g \equiv 0 \pmod{11}$ and $g \equiv \sum_{i=1}^{j-1} a_i q_i + a_j \pmod{p_j}$ with nonnegative integer coefficients $a_i \le 2 (j - i) + 2$ (as at most $j - i + 1$ elements $r \in [i, j]$ contain $i$ in $\mathrm{Anc}^*(r)$, each contributing at most $2$) and $a_i = 0$ for all $i \notin V_T(j)$. On $G_2^{\mathrm{ext}}(T, j)$, the same holds modulo $11$ and $p_j$, while modulo $\ell_j$ each $q_i$ with $i \le j$ satisfies $q_i \equiv 0 \pmod{\ell_j}$ (since $\mathrm{par}(i) < i \le j$ gives $j \ne \mathrm{par}(i)$) and $e_j \equiv 1 \pmod{\ell_j}$, so $g \bmod \ell_j \in \{0, 1, 2\}$ counts how many copies of $e_j$ were chosen from $H^{\mathrm{ext}}_j(j) \oplus H^{\mathrm{ext}}_j(j)$.
+
+\end{itemize}
+\begin{lemma}[Algebraic completeness along an infinite branch]\label{lem:5.2}
+Suppose $\alpha \in \mathbb{N}^{\mathbb{N}}$ is an infinite branch of $T$, let $1 \le j$ and $R \in \mathbb{N}$, let $t_* \ge 0$ be the unique index with $r_* = \mathrm{bc}_\alpha(t_*) \le j < \mathrm{bc}_\alpha(t_* + 1)$ (noting $t_* = 0$ is excluded when $r_* \ge 1$, i.e. $j \ge \mathrm{bc}_\alpha(1)$, and in general when $1 \le r_* \le j$ and $\mathrm{bc}_\alpha(t_* + 1) \le R$), and set $B_{\mathrm{idx}} = \{\mathrm{bc}_\alpha(t) : t \ge 1,\, \mathrm{bc}_\alpha(t) \le R\}$.
+
+\begin{enumerate}
+\item[\textup{(1)}] ($\mathrm{self}(j)$.) Put $M = M^{\mathrm{self}}_j$ and $B_{\mathrm{mod}} = \{0\} \cup \{q_s \bmod M : s \in B_{\mathrm{idx}}\}$. Then $r_* \in V_T(j)$, $B_{\mathrm{mod}} = H^{\mathrm{self}}_j(r_*)$, $B_{\mathrm{mod}} \oplus_M K_2^{\mathrm{self}}(T, j, r_*) = G_2^{\mathrm{self}}(T, j)$, $0 \in K_2^{\mathrm{self}}(T, j, r_*)$, and $(h + k) \bmod M = 0$ with $h \in B_{\mathrm{mod}}$, $k \in K_2^{\mathrm{self}}(T, j, r_*)$ forces $h = k = 0$. Consequently, every $g \in G_2^{\mathrm{self}}(T, j) \setminus \{0\}$ equals $(h + k) \bmod M$ for some $h \in B_{\mathrm{mod}}$ and $k \in K_2^{\mathrm{self}}(T, j, r_*) \setminus \{0\}$.
+
+\item[\textup{(2)}] ($\mathrm{ext}(j)$.) Assume $j \in V_T(j)$, put $M = M^{\mathrm{ext}}_j$, $g_* = (2 e_j) \bmod M$, and $B_{\mathrm{mod}} = \{0\} \cup \{q_s \bmod M : s \in B_{\mathrm{idx}}\}$. Then $r_* \in V_T(j)$, $B_{\mathrm{mod}} = H^{\mathrm{ext}}_j(r_*)$, and $B_{\mathrm{mod}} \oplus_M K_2^{\mathrm{ext}}(T, j, r_*) = G_2^{\mathrm{ext}}(T, j)$. Furthermore:
+\begin{itemize}
+\item if $r_* < j$, then $g_* \in K_2^{\mathrm{ext}}(T, j, r_*)$, every solution of $(h + k) \bmod M = g_*$ ($h \in B_{\mathrm{mod}}$, $k \in K_2^{\mathrm{ext}}(T, j, r_*)$) has $h = 0$ and $k = g_*$, and every $g \in G_2^{\mathrm{ext}}(T, j) \setminus \{g_*\}$ equals $(h + k) \bmod M$ with $h \in B_{\mathrm{mod}}$ and $k \in K_2^{\mathrm{ext}}(T, j, r_*) \setminus \{g_*\}$;
+\item if $r_* = j$, then $q_{\mathrm{bc}_\alpha(t_* + 1)} \bmod M = e_j$, $e_j \in K_2^{\mathrm{ext}}(T, j, j)$, every solution of $(h + k) \bmod M = g_*$ ($h \in B_{\mathrm{mod}}$, $k \in K_2^{\mathrm{ext}}(T, j, j)$) has $h = e_j$ and $k = e_j$, and every $g \in G_2^{\mathrm{ext}}(T, j) \setminus \{g_*, e_j\}$ equals $(h + k) \bmod M$ with $h \in B_{\mathrm{mod}}$ and $k \in K_2^{\mathrm{ext}}(T, j, j) \setminus \{e_j\}$.
+
+\end{itemize}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) Every $s \in B_{\mathrm{idx}}$ has the form $s = \mathrm{bc}_\alpha(t)$ ($t \ge 1$). For $1 \le t \le t_*$, $s$ ranges precisely over $\mathrm{Anc}^*(r_*)$; for $t > t_*$, $s > j$, so $q_s \equiv 0 \pmod{11}$ and $q_s \equiv 0 \pmod{p_j}$, hence $q_s \equiv 0 \pmod{11 p_j}$. Thus $B_{\mathrm{mod}} = H^{\mathrm{self}}_j(r_*)$, and associativity/commutativity of $\oplus_M$ immediately gives $B_{\mathrm{mod}} \oplus_M K_2^{\mathrm{self}}(T, j, r_*) = G_2^{\mathrm{self}}(T, j)$. Now suppose $(h + k) \bmod M = 0$ with $h \in B_{\mathrm{mod}}$ and $k \in K_2^{\mathrm{self}}(T, j, r_*)$. Expanding modulo $p_j$ writes $h + k \equiv \sum_{i=1}^{j-1} a_i q_i + a_j \pmod{p_j}$ with $0 \le a_i \le 2 j + 2$. Since $0 \le \sum_{i=1}^{j-1} a_i q_i + a_j \le (j - 1)(2 j + 2) q_{j-1} + (2 j + 2) < p_j$ by Definition 5.1(1) (and $a_1 \le 4 < p_1$ when $j = 1$), congruence to $0 \pmod{p_j}$ forces the exact nonnegative integer sum $\sum_{i=1}^{j-1} a_i q_i + a_j = 0$, hence $a_i = 0$ for all $1 \le i \le j$, so $h = k = 0$.
+
+(2) Again $\{s \in B_{\mathrm{idx}} : s \le j\} = \mathrm{Anc}^*(r_*)$. For $t = t_* + 1$, we have $\mathrm{bc}_\alpha(t_* + 1) \in (j, R]$ and $\mathrm{par}(\mathrm{bc}_\alpha(t_* + 1)) = r_*$: if $r_* = j$, then $q_{\mathrm{bc}_\alpha(t_* + 1)} \equiv 0 \pmod{11 p_j}$ and $q_{\mathrm{bc}_\alpha(t_* + 1)} \equiv 1 \pmod{\ell_j}$, so $q_{\mathrm{bc}_\alpha(t_* + 1)} \bmod M = e_j$; if $r_* < j$, then $\mathrm{par}(\mathrm{bc}_\alpha(t_* + 1)) = r_* \ne j$, so $q_{\mathrm{bc}_\alpha(t_* + 1)} \equiv 0 \pmod M$. For every $t \ge t_* + 2$, $\mathrm{par}(\mathrm{bc}_\alpha(t)) = \mathrm{bc}_\alpha(t - 1) \ge \mathrm{bc}_\alpha(t_* + 1) > j$, so $q_{\mathrm{bc}_\alpha(t)} \equiv 0 \pmod M$. Because $\mathrm{bc}_\alpha(t_* + 1) \le R$, $B_{\mathrm{mod}} = H^{\mathrm{ext}}_j(r_*)$ holds in both cases, giving $B_{\mathrm{mod}} \oplus_M K_2^{\mathrm{ext}}(T, j, r_*) = G_2^{\mathrm{ext}}(T, j)$.
+
+Finally, suppose $(h + k) \bmod M = g_*$ with $h \in B_{\mathrm{mod}}$ and $k \in K_2^{\mathrm{ext}}(T, j, r_*)$. Since $g_* \equiv 0 \pmod{p_j}$ and $e_j \equiv 0 \pmod{p_j}$, the identical nonnegativity and $< p_j$ bound from (1) forces all $q_i$-coefficients ($1 \le i \le j$) in both $h$ and $k$ to vanish. Comparing the $e_j$-count modulo $\ell_j > 4$ gives $e(h) + e(k) = 2$:
+\begin{itemize}
+\item when $r_* < j$, $e(h) = 0$ and $e(k) \in \{0, 1, 2\}$, forcing $e(h) = 0$ and $e(k) = 2$, i.e. $h = 0$ and $k = g_*$;
+\item when $r_* = j$, $e(h) \in \{0, 1\}$ and $e(k) \in \{0, 1\}$ (since only one copy of $H^{\mathrm{ext}}_j(j)$ resides in $K_2^{\mathrm{ext}}(T, j, j)$), forcing $e(h) = e(k) = 1$, i.e. $h = e_j$ and $k = e_j$.
+
+For the last assertion when $r_* = j$, given $g \in G_2^{\mathrm{ext}}(T, j) \setminus \{g_*, e_j\}$, write $g = (h + k) \bmod M$ with $h \in B_{\mathrm{mod}}$ and $k \in K_2^{\mathrm{ext}}(T, j, j)$; if $k = e_j$, then $h \notin \{0, e_j\}$ (as $g \notin \{e_j, g_*\}$), so swapping the two summands $h, e_j \in H^{\mathrm{ext}}_j(j)$ replaces $(h, e_j)$ by $(e_j, h)$ with $e_j \in B_{\mathrm{mod}}$, $h \in H^{\mathrm{ext}}_j(j) \subseteq K_2^{\mathrm{ext}}(T, j, j)$, $h \ne e_j$, and $(e_j + h) \bmod M = g$.
+\end{itemize}
+\end{proof}
+
+\emph{Note on $t_* = 0$.} When $j < \mathrm{bc}_\alpha(1)$, all shifts in $B_\alpha \setminus \{0\}$ exceed $j$ and therefore satisfy $q_s \equiv 0 \pmod{M^{\mathrm{self}}_j}$ and (since $\mathrm{par}(\mathrm{bc}_\alpha(1)) = 0 \ne j$ and $\mathrm{par}(\mathrm{bc}_\alpha(t)) \ge \mathrm{bc}_\alpha(1) > j$ for $t \ge 2$) $q_s \equiv 0 \pmod{M^{\mathrm{ext}}_j}$, so $B_{\mathrm{mod}} = \{0\}$ and taking $K = G_2$ gives $\{0\} \oplus_M G_2 = G_2$ immediately.
+
+\subsection{Algebraic soundness via downward CRT induction}\label{subsec:algsound}
+
+\begin{theorem}[Algebraic soundness of the prime-CRT gadgets]\label{the:5.3}
+Let $(p, \ell, q)$ be a CRT shift system, let $T \subseteq \mathbb{N}^{<\omega}$, and let $B \subseteq \mathbb{N}$ satisfy $|B| \ge 2$. Assume:
+
+\begin{enumerate}
+\item[\textup{(1)}] (self-consistency) for every $j \ge 1$ and every $b \in B$, there exist $g_1, g_2 \in G_2^{\mathrm{self}}(T, j)$ such that $(b + g_2) \bmod M^{\mathrm{self}}_j = g_1$; and
+\item[\textup{(2)}] (child extension) for every $j \ge 1$ that is $T$-valid and every $b_* \in B$, there exist $b' \in B$ and $y \in G_2^{\mathrm{ext}}(T, j)$ such that $(b_* + y) \bmod M^{\mathrm{ext}}_j \in G_2^{\mathrm{ext}}(T, j)$ and $(b' + y) \bmod M^{\mathrm{ext}}_j = (2 e_j) \bmod M^{\mathrm{ext}}_j$.
+
+Then $T$ has an infinite branch.
+
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+The proof proceeds in three steps.
+
+\textbf{Step 1 (Exact bounded $T$-valid $q$-expansion of every $b \in B$).} Fix any $b \in B$. By (1) at $j = 1$, since every element of $G_2^{\mathrm{self}}(T, 1)$ is divisible by $11$, we have $11 \mid b$. For every $k \ge 1$, subtracting the mod-$p_k$ expansions of $g_1$ and $g_2$ in (1) produces integers $c^{(k)}_1, \dots, c^{(k)}_k$ with $|c^{(k)}_i| \le 2 (k - i) + 2$, $c^{(k)}_i = 0$ whenever $i \notin V_T(k)$, and
+
+\[
+p_k \;\Big|\; \Bigl(b - \sum_{i=1}^{k-1} c^{(k)}_i q_i - c^{(k)}_k\Bigr).
+\]
+
+Set $m = 2 b + 1$ and apply this first at $k = m + 1$. Because $p_{m+1} > 32 (m + 3)^2 \cdot 11 > 4 b + 20$ and $p_{m+1} > 32 (m + 3)^2 q_m$, the triangle inequality gives
+
+\[
+\Bigl|b - \sum_{i=1}^m c^{(m+1)}_i q_i - c^{(m+1)}_{m+1}\Bigr| \le b + m (2 m + 4) q_m + 2 < p_{m+1},
+\]
+
+so the integer inside the absolute value is literally $0$: $b - \sum_{i=1}^m c^{(m+1)}_i q_i = c^{(m+1)}_{m+1}$. Since $11 \mid b$ and $11 \mid q_i$ for all $i \ge 1$, we get $11 \mid c^{(m+1)}_{m+1}$; as $|c^{(m+1)}_{m+1}| \le 2 < 11$, this forces $c^{(m+1)}_{m+1} = 0$ and $b = \sum_{i=1}^m c^{(m+1)}_i q_i$.
+
+We now tighten the coefficient bounds from $|c_i| \le 2 (m + 1 - i) + 2$ down to $|d_i| \le 2$ by downward induction on $k = m, m - 1, \dots, 1$. Suppose $b = \sum_{i=1}^m d_i q_i$ with $d_i = 0$ for $i \notin V_T(m)$, $|d_i| \le 2$ for $k < i \le m$, and $|d_i| \le 2 (k - i) + 4$ for $1 \le i \le k$ (in particular $|d_k| \le 4$). Reducing $b = \sum_{i=1}^m d_i q_i$ modulo $p_k$ kills all terms $i > k$ (since $p_k \mid q_i$ for $i > k$) and replaces $d_k q_k$ by $d_k$ (since $q_k \equiv 1 \pmod{p_k}$), giving $p_k \mid (b - \sum_{i=1}^{k-1} d_i q_i - d_k)$. Subtracting the relation $p_k \mid (b - \sum_{i=1}^{k-1} c^{(k)}_i q_i - c^{(k)}_k)$ yields
+
+\[
+p_k \;\Big|\; \Bigl(\sum_{i=1}^{k-1} (c^{(k)}_i - d_i) q_i + (c^{(k)}_k - d_k)\Bigr).
+\]
+
+Here $|c^{(k)}_i - d_i| \le 4 k + 4$ for $1 \le i < k$ and $|c^{(k)}_k - d_k| \le 2 + 4 = 6$, so $|\sum_{i=1}^{k-1} (c^{(k)}_i - d_i) q_i + (c^{(k)}_k - d_k)| \le (k - 1)(4 k + 4) q_{k-1} + 6 < p_k$ by Definition 5.1(1). Therefore $\sum_{i=1}^{k-1} (c^{(k)}_i - d_i) q_i + (c^{(k)}_k - d_k) = 0$ in $\mathbb{Z}$. Reducing modulo $11$ gives $11 \mid (c^{(k)}_k - d_k)$ with $|c^{(k)}_k - d_k| \le 6 < 11$, so $d_k = c^{(k)}_k$ (whence $|d_k| \le 2$) and $\sum_{i=1}^{k-1} c^{(k)}_i q_i = \sum_{i=1}^{k-1} d_i q_i$. Replacing $d_i$ by $c^{(k)}_i$ for $1 \le i \le k$ preserves $b = \sum_{i=1}^m d_i q_i$ and restores $|d_i| \le 2 (k - 1 - i) + 4$ for all $1 \le i \le k - 1$ while keeping $|d_i| \le 2$ for $k \le i \le m$. At the end of the induction ($k = 1$), we obtain for every $b \in B$ an integer representation
+
+\[
+b = \sum_{i=1}^m d_i(b) q_i, \qquad |d_i(b)| \le 2, \qquad \bigl(i \notin V_T(m) \implies d_i(b) = 0\bigr).
+\]
+
+Moreover, this representation with $|d_i| \le 2$ is unique (the difference of two such sums vanishes by the same peel-from-the-top bound $q_k > 4 \sum_{i < k} q_i$), and the sign of its top nonzero term is positive whenever $b > 0$.
+
+\textbf{Step 2 (Single-slot budget saturation and one-step valid child propagation).} Call a node $j \ge 1$ \emph{active} if there exists $b_* \in B$ with $d_j(b_*) \ne 0$; note that every active node $j$ is automatically $T$-valid by Step 1. We prove that every active node $j \ge 1$ has an active direct child $i_1 > j$ with $\mathrm{par}(i_1) = j$.
+
+First observe that for every $b \in B$, expanding $b = \sum_{i=1}^m d_i(b) q_i$ from Step 1 and reducing modulo $\ell_j$ annihilates every summand with $\mathrm{par}(i) \ne j$: if $1 \le i \le j$, then $\mathrm{par}(i) < i \le j$ gives $\mathrm{par}(i) \ne j$ and hence $q_i \equiv 0 \pmod{\ell_j}$ by Definition 5.1(2); if $i > j$ and $\mathrm{par}(i) \ne j$, then $j < i$ and $j \ne \mathrm{par}(i)$, again giving $q_i \equiv 0 \pmod{\ell_j}$. Meanwhile, every $i$ with $\mathrm{par}(i) = j$ satisfies $i > j$ and $q_i \equiv 1 \pmod{\ell_j}$. Thus
+
+\[
+b \equiv \sum_{i \in C(j, b)} d_i(b) \pmod{\ell_j}, \qquad C(j, b) = \bigl\{i \ge 1 : \mathrm{par}(i) = j \text{ and } d_i(b) \ne 0\bigr\}.
+\]
+
+In particular, whenever $b \in B$ satisfies $b \not\equiv 0 \pmod{\ell_j}$, the set $C(j, b)$ is nonempty, and any $i_1 \in C(j, b)$ is an active node with $\mathrm{par}(i_1) = j$.
+
+Now let $j \ge 1$ be active, witnessed by $b_* \in B$ with $d_j(b_*) \ne 0$ (so $d_j(b_*) \in \{-2, -1, 1, 2\}$ and $j$ is $T$-valid). If $b_* \not\equiv 0 \pmod{\ell_j}$, any $i_1 \in C(j, b_*)$ gives the desired active child immediately. Suppose therefore that $b_* \equiv 0 \pmod{\ell_j}$. Apply hypothesis (2) to $(j, b_*)$ to obtain $b' \in B$ and $y \in G_2^{\mathrm{ext}}(T, j)$ such that $z = (b_* + y) \bmod M^{\mathrm{ext}}_j \in G_2^{\mathrm{ext}}(T, j)$ and $(b' + y) \bmod M^{\mathrm{ext}}_j = (2 e_j) \bmod M^{\mathrm{ext}}_j$. In the sumset decomposition of $y \in G_2^{\mathrm{ext}}(T, j)$, no factor $r < j$ contains either $q_j$ or $e_j$, while in the two-fold factor $H^{\mathrm{ext}}_j(j) \oplus H^{\mathrm{ext}}_j(j)$ the elements $q_j \bmod M^{\mathrm{ext}}_j$ and $e_j$ compete for the same two summand slots; hence the coefficient $a_j(y) \in \{0, 1, 2\}$ of $q_j$ and the count $e(y) \in \{0, 1, 2\}$ of $e_j$ satisfy the joint budget inequality
+
+\[
+a_j(y) + e(y) \le 2,
+\]
+
+and analogously $a_j(z) + e(z) \le 2$ for $z \in G_2^{\mathrm{ext}}(T, j)$ (with all lower coefficients $a_i(y), a_i(z)$ bounded by $2 (j - i) + 2$). Reducing $b_* + y \equiv z \pmod{p_j}$ (using $e_j \equiv 0 \pmod{p_j}$, $q_i \equiv 0 \pmod{p_j}$ for $i > j$, and $q_j \equiv 1 \pmod{p_j}$) gives
+
+\[
+p_j \;\Big|\; \Bigl(\sum_{i=1}^{j-1} \bigl(d_i(b_*) + a_i(y) - a_i(z)\bigr) q_i + \bigl(d_j(b_*) + a_j(y) - a_j(z)\bigr)\Bigr).
+\]
+
+Since $|d_i(b_*) + a_i(y) - a_i(z)| \le 2 j + 4$ and $|d_j(b_*) + a_j(y) - a_j(z)| \le 4$, the integer in parentheses has absolute value strictly less than $p_j$, hence equals $0$; reducing modulo $11$ (as $11 \mid q_i$ for all $i \ge 1$ and $4 < 11$) forces the exact integer identity
+
+\[
+d_j(b_*) + a_j(y) = a_j(z).
+\]
+
+We deduce $e(y) \le 1$ for both possible signs of $d_j(b_*) \ne 0$:
+\begin{itemize}
+\item if $d_j(b_*) < 0$, then $a_j(y) = a_j(z) - d_j(b_*) \ge 1$, so $e(y) \le 2 - a_j(y) \le 1$;
+\item if $d_j(b_*) > 0$, then $a_j(z) = d_j(b_*) + a_j(y) \ge 1$, so $e(z) \le 2 - a_j(z) \le 1$; reducing $b_* + y \equiv z \pmod{\ell_j}$ with $b_* \equiv 0 \pmod{\ell_j}$ gives $e(y) \equiv e(z) \pmod{\ell_j}$, and since $e(y), e(z) \in \{0, 1, 2\}$ and $\ell_j > 11$, we get $e(y) = e(z) \le 1$.
+
+Now reduce $b' + y \equiv 2 e_j \pmod{\ell_j}$: we obtain $(b' + e(y)) \equiv 2 \pmod{\ell_j}$ with $e(y) \in \{0, 1\}$ and $\ell_j > 11$, so $b' \equiv 2 - e(y) \in \{1, 2\} \pmod{\ell_j}$. In particular $b' \not\equiv 0 \pmod{\ell_j}$, so $C(j, b')$ is nonempty, and any $i_1 \in C(j, b')$ is an active node with $\mathrm{par}(i_1) = j$.
+
+\textbf{Step 3 (Construction of the infinite branch).} Since $|B| \ge 2$, choose $b_0 \in B$ with $b_0 \ge 1$. By Step 1, $b_0 = \sum_{i=1}^{m_0} d_i(b_0) q_i$ cannot have all coefficients zero, so there exists an active node $j_0 \ge 1$. Iterating Step 2 yields a sequence $(j_n)_{n \ge 0}$ of active (hence $T$-valid) nodes in $\mathbb{N}_{\ge 1}$ with $\mathrm{par}(j_{n+1}) = j_n$ for every $n \ge 0$, which produces an infinite branch of $T$.
+\end{itemize}
+\end{proof}
+
+\section{Interleaved Weighted Epoch Schedule and Proof of Theorem 1.1}\label{sec:schedule}
+
+\subsection{\texorpdfstring{Epoch schedule and continuous reduction $\Phi : \mathrm{Tr} \to \{0, 1\}^{\mathbb{N}}$}{Epoch schedule and continuous reduction Phi}}\label{subsec:epoch}
+
+Encode the set of gadgets $\mathcal{G} = \{\mathrm{false}, \mathrm{true}\} \times \mathbb{N}_{\ge 1}$ (where $(\mathrm{false}, j)$ denotes $\mathrm{self}(j)$ and $(\mathrm{true}, j)$ denotes $\mathrm{ext}(j)$) bijectively into $\mathbb{N}$ via $\mathrm{eg}(b, j) = 2 (j - 1) + \mathbf{1}_{b = \mathrm{true}}$, and define the epoch gadget pair $\mathrm{ep}(m) = (g_1(m), g_2(m)) \in \mathcal{G} \times \mathcal{G}$ using Cantor unpairing on $\pi_1(m)$: set $(u_1, u_2) = \pi^{-1}(\pi_1(m))$ and $g_i(m) = \mathrm{eg}^{-1}(u_i)$ ($i = 1, 2$). Because $u_i \le \pi_1(m) \le m$, every epoch $m$ satisfies $1 \le j_1(m), j_2(m) \le m + 1$, and for every ordered pair $(g_1, g_2) \in \mathcal{G} \times \mathcal{G}$ and every $m_0 \in \mathbb{N}$, taking $m = \pi(\pi(\mathrm{eg}(g_1), \mathrm{eg}(g_2)), m_0) \ge m_0$ gives $\mathrm{ep}(m) = (g_1, g_2)$.
+
+\begin{lemma}[Existence of an interleaved weighted epoch schedule]\label{lem:6.1}
+For every weight sequence $w$, there exist a CRT shift system $(p, \ell, q)$ and functions $e_0, L : \mathbb{N} \to \mathbb{N}$ such that, with $(g_1(m), g_2(m)) = \mathrm{ep}(m)$ and
+
+\[
+\kappa_m = \kappa_{\mathrm{lock}} + \varepsilon_{\mathrm{exp}}\bigl(M^{\mathrm{ext}}_{j_1(m)}\bigr) + \varepsilon_{\mathrm{exp}}\bigl(M^{\mathrm{ext}}_{j_2(m)}\bigr) + 32, \qquad N_{m,t} = 2^{e_0(m) + t \kappa_m},
+\]
+
+the following hold for every $m \in \mathbb{N}$:
+
+\begin{enumerate}
+\item[\textup{(1)}] $L_m \ge 2$, $e_0(m) \ge \kappa_m + m + 32$, and (for $m \ge 1$) $N_{m, 0} \ge 2^{\kappa_m} N_{m-1, L_{m-1} - 1}$;
+\item[\textup{(2)}] $160 M^{\mathrm{ext}}_{j_1(m)} \le N_{m, 0} / 4$ and $160 M^{\mathrm{ext}}_{j_2(m)} \le N_{m, 0} / 4$;
+\item[\textup{(3)}] $4 \cdot 2^{(m + 2) + 2(m + 4)} (2 q_{m+2} + 1) < N_{m, 0} / 128$ and $2^{m + 12} (m + 4) q_{m+2} \le N_{m, 0}$;
+\item[\textup{(4)}] (epoch weight doubling) $2 W(16 N_{m, 0}) \le W(16 N_{m, L_m - 1})$; and
+\item[\textup{(5)}] (cross-scale shift separation) $q_{m+3} > 2^{m + 16} \cdot 16 N_{m, L_m - 1}$.
+
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Construct partial states by induction on $m$: at the start of step $m$, the prime/shift triples $(p_i, \ell_i, q_i)$ are already fixed for $1 \le i \le m + 2$ (along with $\ell_0 = 5$ and, if $m \ge 1$, the previous top scale $N_{m-1, L_{m-1} - 1}$). Since $j_1(m), j_2(m) \le m + 1 < m + 2$, the moduli $M^{\mathrm{ext}}_{j_1(m)}$ and $M^{\mathrm{ext}}_{j_2(m)}$, the step $\kappa_m$, and $q_{m+2}$ are all already known, so choosing $e_0(m)$ sufficiently large satisfies the second and third parts of (1) together with (2) and (3). Next, because $W(n) \to +\infty$ as $n \to \infty$, pick $N_* \in \mathbb{N}$ such that $W(a) \ge 2 W(16 \cdot 2^{e_0(m)})$ for all $a \ge N_*$, and set $L_m = N_* + 2 \ge 2$; then $16 N_{m, L_m - 1} \ge N_*$, giving (4). Finally, invoke the one-step CRT lemma (Definition 5.1) at index $j = m + 3$ with prescribed floor $F_{m+3} = 2^{m + 16} \cdot 16 N_{m, L_m - 1}$ to fix $(p_{m+3}, \ell_{m+3}, q_{m+3})$ satisfying (5) and preserving $(p_i, \ell_i, q_i)_{1 \le i \le m+2}$. Taking the stabilized limit as $m \to \infty$ produces the required schedule.
+\end{proof}
+
+Fix a schedule $\mathcal{S} = (p, \ell, q, e_0, L)$ from Lemma 6.1. For each $m \in \mathbb{N}$ and each $0 \le t < L_m$, apply Proposition 3.3 with shift family $(q_1, \dots, q_{m+2})$ ($R = m + 2$, $q_{\max} = q_{m+2}$, covering parameter $m + 4$)---independently of the tree $T$---to choose four deterministic templates at scale $N = N_{m, t}$:
+\begin{itemize}
+\item $Z^{\mathrm{lock1}}_{m,t} \subseteq E(N, N/128, 1, 0)$ (by Proposition 3.3(1)),
+\item $Z^{\mathrm{lock2}}_{m,t} \subseteq E(3 N, N/16, 1, 0)$ (by Proposition 3.3(2)),
+\item $Z^{\mathrm{L}}_{m,t} \subseteq E\bigl(7 N, N/4, M(g_1(m)), l(g_1(m))\bigr)$ (by Proposition 3.3(1)),
+\item $Z^{\mathrm{R}}_{m,t} \subseteq E\bigl(12 N, N/4, M(g_2(m)), l(g_2(m))\bigr)$ (by Proposition 3.3(1)),
+
+where $M(\mathrm{false}, j) = M^{\mathrm{self}}_j$, $l(\mathrm{false}, j) = 0$, $M(\mathrm{true}, j) = M^{\mathrm{ext}}_j$, and $l(\mathrm{true}, j) = (2 e_j) \bmod M^{\mathrm{ext}}_j$. For any tree $T \in \mathrm{Tr}$ and gadget $g = (b, j)$ at window $[a, a + N/4)$ with template $Z$, define the finite window set
+
+\begin{equation*}
+\mathcal{W}(T, a, N, g, Z) = \begin{cases}
+  Z \cup O(a, N/4, M^{\mathrm{self}}_j, 0) \cup R^{\mathrm{self}}_j(T, a, N)
+    & \text{if } b = \mathrm{false},\\
+  Z \cup O(a, N/4, M^{\mathrm{ext}}_j, l_j) \cup R^{\mathrm{ext}}_j(T, a, N)
+    & \text{if } b = \mathrm{true},\; j \text{ } T\text{-valid},\\
+  \emptyset & \text{if } b = \mathrm{true},\; j \text{ not } T\text{-valid},
+\end{cases}
+\end{equation*}
+where $R^{\mathrm{self}}_j(T, a, N) = \{n \in [a, a + N/4) : n \bmod M^{\mathrm{self}}_j
+\in G_2^{\mathrm{self}}(T, j) \setminus \{0\}\}$, $R^{\mathrm{ext}}_j(T, a, N) =
+\{n \in [a, a + N/4) : n \bmod M^{\mathrm{ext}}_j \in G_2^{\mathrm{ext}}(T, j) \setminus
+\{l_j\}\}$, and $l_j = (2 e_j) \bmod M^{\mathrm{ext}}_j$. Define the sub-scale target slice
+
+\begin{equation*}
+\begin{aligned}
+A_{m,t}(T) &= Z^{\mathrm{lock1}}_{m,t} \cup O(N, N/128, 1, 0)
+  \cup Z^{\mathrm{lock2}}_{m,t} \cup O(3 N, N/16, 1, 0)\\
+  &\quad \cup \mathcal{W}\bigl(T, 7 N, N, g_1(m), Z^{\mathrm{L}}_{m,t}\bigr)
+  \cup \mathcal{W}\bigl(T, 12 N, N, g_2(m), Z^{\mathrm{R}}_{m,t}\bigr)
+\end{aligned}
+\end{equation*}
+
+(supported in $[N_{m,t}, 13 N_{m,t}) \subseteq [N_{m,t}, 16 N_{m,t})$, pairwise disjoint across all valid $(m, t)$ since $N_{m,t+1} = 2^{\kappa_m} N_{m,t} > 16 N_{m,t}$ and $N_{m+1, 0} \ge 2^{\kappa_{m+1}} N_{m, L_m - 1}$), and set
+
+\[
+A(T) = \bigcup_{m=0}^\infty \bigcup_{t=0}^{L_m - 1} A_{m,t}(T), \qquad \Phi(T)_n = \mathbf{1}_{A(T)}(n).
+\]
+
+\textbf{Continuity of $\Phi$.} Fix $n \in \mathbb{N}$. If $n$ lies in no interval $[N_{m,t}, 16 N_{m,t})$ ($t < L_m$), then $\Phi(T)_n = 0$ for all $T \in \mathrm{Tr}$. If $n \in [N_{m,t}, 16 N_{m,t})$ for the unique pair $(m, t)$, then $m < N_{m,t} \le n$, so $j_1(m), j_2(m) \le m + 1 \le n + 1$, and $A_{m,t}(T)$ depends on $T$ solely through $\{\mathbf{1}_T(\mathrm{dec}(i)) : 1 \le i \le n + 1\}$. Thus $\Phi(\cdot)_n$ is locally constant (hence continuous) on $\mathrm{Tr}$ for each $n$, so $\Phi : \mathrm{Tr} \to \{0, 1\}^{\mathbb{N}}$ is continuous.
+
+\end{itemize}
+\subsection{Completeness, soundness, and proofs of Theorem 1.1 and Corollary 1.2}\label{subsec:proof1}
+
+\begin{proposition}[Completeness: an infinite branch yields a $\mathcal{Z}_w$-approximate factorization]\label{pro:6.2}
+If $T \in \mathrm{Tr}$ has an infinite branch $\alpha \in \mathbb{N}^{\mathbb{N}}$, then $A(T) \notin \Sigma(\mathcal{Z}_w)$.
+
+\end{proposition}
+\begin{proof}
+Define the shift set $B = \{0\} \cup \{q_{\mathrm{bc}_\alpha(k)} : k \ge 1\}$ (so $|B| \ge 2$, as $0 < q_{\mathrm{bc}_\alpha(1)}$), and for each epoch $m$ let $B_{\mathrm{fin}}(m) = B \cap [0, q_{m+2}] = \{0\} \cup \{q_{\mathrm{bc}_\alpha(k)} : k \ge 1,\, \mathrm{bc}_\alpha(k) \le m + 2\}$, of cardinality at most $m + 3$. Fix any valid sub-scale $(m, t)$ ($0 \le t < L_m$), write $N = N_{m,t}$ and $q_{\max} = q_{m+2}$, and assume $K_0 \ge 1$ is an integer with $\mathrm{bc}_\alpha(2 K_0 + 2) \le m + 2$ (for early epochs without such $K_0$, define the block factor $C_{m,t}$ using default choices; finitely many blocks contribute a finite set in $\mathcal{Z}_w$). We define $C_{m,t} = C^{\mathrm{lock1}} \cup C^{\mathrm{lock2}} \cup C^{\mathrm{L}} \cup C^{\mathrm{R}} \subseteq [N, 13 N)$:
+
+\begin{enumerate}
+\item[\textup{(1)}] \emph{Locks:} Put $C^{\mathrm{lock1}} = Z^{\mathrm{lock1}}_{m,t}$ and $C^{\mathrm{lock2}} = Z^{\mathrm{lock2}}_{m,t}$. For $Z = Z^{\mathrm{lock1}}_{m,t}$ on $[a, a + L) = [N, N + N/128)$: since $0 \in B_{\mathrm{fin}}(m)$ is even and all $q_s \in B_{\mathrm{fin}}(m) \setminus \{0\}$ are odd, $(B_{\mathrm{fin}}(m) + Z) \cap [a, a + L) \subseteq Z \cup O(a, L, 1, 0)$, with right-edge overflow $|(B_{\mathrm{fin}}(m) + Z) \setminus [a, a + L)| \le (m + 3) q_{\max}$. Conversely, $0 + Z$ covers all of $Z$, while the set $U = \{\mathrm{bc}_\alpha(u) : 1 \le u \le K_0\} \subseteq B_{\mathrm{idx}}(m)$ has $|U| = K_0 \ge 1$ odd shifts, so by Proposition 3.3(1) the uncovered elements of $O(a, L, 1, 0)$ consist of at most $q_{\max}$ left-edge points in $[a, a + q_{\max})$ plus at most $L / 2^{K_0} + L / 2^{m+4}$ points in $\mathrm{miss}(Z, U)$. The exact same estimate holds on $W_2(N) = [3 N, 3 N + N/16)$ for $C^{\mathrm{lock2}} = Z^{\mathrm{lock2}}_{m,t}$.
+
+\item[\textup{(2)}] \emph{Gadget windows:} Let $g = (b, j) \in \{g_1(m), g_2(m)\}$ on $[a, a + N/4)$ with template $Z$, where $1 \le j \le m + 1$, and write $\mathcal{W} = \mathcal{W}(T, a, N, g, Z)$. Given $K_0 \ge 1$ with $\mathrm{bc}_\alpha(2 K_0 + 2) \le m + 2$, split into two regimes according to the size of $j$:
+\begin{itemize}
+\item \emph{Large index ($j > K_0$):} Take $C_{\mathrm{win}} = \emptyset$. If $b = \mathrm{true}$ and $j$ is not $T$-valid, then $\mathcal{W} = \emptyset$. Otherwise every element of $\mathcal{W}$ lies in $[a, a + N/4)$ and reduces modulo $M = M(g) \ge p_j$ into $G_2(T, j)$, whose cardinality is at most $\prod_{r=1}^j (2 r + 4)^2 \le (2 j + 4)^{2 j + 4}$. Since $M \le N / 4$ and $p_j > 2^j (2 j + 4)^{2 j + 4}$ by Definition 5.1(1), we obtain $|\mathcal{W}| \le (\lfloor (N/4) / M \rfloor + 1) |G_2(T, j)| \le (N / p_j) (2 j + 4)^{2 j + 4} < N / 2^j \le N / 2^{K_0}$.
+\item \emph{Moderate index ($1 \le j \le K_0$):} Let $t_* \ge 0$ be the largest index with $r_* = \mathrm{bc}_\alpha(t_*) \le j$; since $t_* \le \mathrm{bc}_\alpha(t_*) \le j \le K_0$, we have $t_* + K_0 + 1 \le 2 K_0 + 1 < 2 K_0 + 2$, so both $\mathrm{bc}_\alpha(t_* + 1) \le m + 2$ and the $K_0$-element set of deeper branch codes $U_0 = \{\mathrm{bc}_\alpha(t_* + 2), \dots, \mathrm{bc}_\alpha(t_* + K_0 + 1)\} \subseteq [1, m + 2]$ lie entirely inside $B_{\mathrm{idx}}(m)$, with $q_s \equiv 0 \pmod{M(g)}$ for every $s \in U_0$.
+\begin{itemize}
+\item On $\mathrm{self}(j)$ ($M = M^{\mathrm{self}}_j$, $l = 0$), and on $\mathrm{ext}(j)$ with $j$ $T$-valid and $r_* < j$ ($M = M^{\mathrm{ext}}_j$, $l = l_j$), let $K = K_2(T, j, r_*)$ from Lemma 5.2 (taking $K = G_2(T, j)$ when $t_* = 0$) and set
+
+\[
+C_{\mathrm{win}} = Z \cup \bigl\{c \in [a, a + N/4) : c \bmod M \in K \setminus \{l\}\bigr\}.
+\]
+
+By Lemma 5.2, every sum $b' + c < a + N/4$ ($b' \in B_{\mathrm{fin}}(m)$, $c \in C_{\mathrm{win}}$) satisfies $(b' + c) \bmod M \in G_2(T, j)$ and falls in $l \bmod M$ only when $b' \equiv 0 \pmod M$ and $c \in Z$: if $b' = 0$ then $b' + c = c \in Z$, while if $b' = q_s > 0$ then $b' + c$ is odd (odd plus even) and belongs to $O(a, N/4, M, l) \subseteq \mathcal{W}$. Right-edge overflow is at most $(m + 3) q_{\max}$. Conversely, $0 + Z$ covers $Z$; every $n \in [a + q_{\max}, a + N/4)$ with $n \bmod M \in G_2(T, j) \setminus \{l\}$ decomposes by Lemma 5.2 as $b' + (n - b')$ with $b' \in B_{\mathrm{fin}}(m)$ and $(n - b') \bmod M \in K \setminus \{l\}$; and on $O(a, N/4, M, l)$, the $K_0$ odd shifts $\{q_s : s \in U_0\}$ cover every $n \ge a + q_{\max}$ outside $\mathrm{miss}(Z, U_0)$, leaving fewer than $(N/4) / 2^{K_0} + (N/4) / 2^{m+4} + q_{\max}$ uncovered elements by Proposition 3.3(1).
+\item On $\mathrm{ext}(j)$ with $j$ not $T$-valid, $\mathcal{W} = \emptyset$ and we take $C_{\mathrm{win}} = \emptyset$. On $\mathrm{ext}(j)$ with $j$ $T$-valid and $r_* = j$ ($M = M^{\mathrm{ext}}_j$, $l = l_j$), put $q_* = q_{\mathrm{bc}_\alpha(t_* + 1)} \in B_{\mathrm{fin}}(m)$ (odd, with $q_* \bmod M = e_j$ by Lemma 5.2(2)), and define the three-part witness
+
+\begin{equation*}
+\begin{aligned}
+C_{\mathrm{win}} &= \bigl\{z - q_* : z \in Z,\, z \ge a + q_*\bigr\} \cup E(a, N/4, M, e_j)\\
+  &\quad \cup \bigl\{c \in [a, a + N/4) : c \bmod M \in K_2^{\mathrm{ext}}(T, j, j) \setminus \{e_j\}\bigr\}.
+\end{aligned}
+\end{equation*}
+
+Every $c \in C_{\mathrm{win}}$ lies in $[a, a + N/4)$ and satisfies $c \bmod M \in K_2^{\mathrm{ext}}(T, j, j)$. By Lemma 5.2(2), every sum $b' + c < a + N/4$ ($b' \in B_{\mathrm{fin}}(m)$, $c \in C_{\mathrm{win}}$) satisfies $(b' + c) \bmod M \in G_2^{\mathrm{ext}}(T, j)$, and hits $l_j \bmod M$ only when $b' \bmod M = e_j$ (forcing $b' = q_*$, the unique shift in $B_{\mathrm{fin}}(m)$ with parent $j$) and $c \bmod M = e_j$: if $c = z - q_*$ then $q_* + c = z \in Z \subseteq \mathcal{W}$, whereas if $c \in E(a, N/4, M, e_j)$ then $q_* + c$ is odd (odd plus even) and lands in $O(a, N/4, M, l_j) \subseteq \mathcal{W}$. Right-edge overflow is again at most $(m + 3) q_{\max}$. Conversely, outside the boundary collars $[a, a + q_{\max}) \cup [a + N/4 - q_{\max}, a + N/4)$ (at most $2 q_{\max}$ points): (a) every $z \in Z$ equals $q_* + (z - q_*)$; (b) every $n \in O(a, N/4, M, l_j)$ equals $q_* + (n - q_*)$ with $n - q_* \in E(a, N/4, M, e_j)$; (c) every $n$ with $n \bmod M \in G_2^{\mathrm{ext}}(T, j) \setminus \{l_j, e_j\}$ equals $b' + (n - b')$ with $b' \in B_{\mathrm{fin}}(m)$ and $(n - b') \bmod M \in K_2^{\mathrm{ext}}(T, j, j) \setminus \{e_j\}$ by Lemma 5.2(2); (d) every odd $n$ with $n \bmod M = e_j$ equals $q_{s_0} + (n - q_{s_0})$ for any fixed $s_0 \in U_0$, since $q_{s_0} \equiv 0 \pmod M$ is odd and hence $n - q_{s_0} \in E(a, N/4, M, e_j)$; and (e) for every even $n$ with $n \bmod M = e_j$, the shifted integer $u = n + q_*$ lies in $O(a, N/4, M, l_j)$ with $u \ge a + q_{\max}$, and if $u - q_s = z \in Z$ for some $s \in U_0$ then $n = q_s + (z - q_*) \in B_{\mathrm{fin}}(m) + C_{\mathrm{win}}$, so $n \mapsto n + q_*$ injects the remaining uncovered points into $\mathrm{miss}(Z, U_0)$ of cardinality less than $(N/4) / 2^{K_0} + (N/4) / 2^{m+4}$.
+
+\end{itemize}
+\end{itemize}
+Setting $C = \bigcup_{m=0}^\infty \bigcup_{t=0}^{L_m - 1} C_{m,t}$ (which satisfies $|C| \ge 2$ since $Z^{\mathrm{lock1}}_{0,0}$ and $Z^{\mathrm{lock1}}_{1,0}$ are nonempty and disjoint), we have $B + C = \bigcup_{m,t} (B + C_{m,t})$. Every element of $A(T) \triangle (B + C)$ falls into one of two unions:
+\end{enumerate}
+\begin{itemize}
+\item \emph{Local errors} $S^{\mathrm{loc}}_{m,t} = A_{m,t}(T) \triangle (B_{\mathrm{fin}}(m) + C_{m,t}) \subseteq [N_{m,t}, \infty)$: by items 1--2 and Lemma 6.1(3) ($2^{m+12} (m + 4) q_{m+2} \le N_{m,t}$), for every $K_0 \ge 1$ with $\mathrm{bc}_\alpha(2 K_0 + 2) \le m + 2$ and $K_0 \le m + 4$, we have $|S^{\mathrm{loc}}_{m,t}| \le 16 N_{m,t} / 2^{K_0} = (32 / 2^{K_0}) (N_{m,t} / 2)$. Since the anchor intervals $[N_{m,t} / 2, N_{m,t})$ are pairwise disjoint and $32 / 2^{K_0(m)} \to 0$ as $m \to \infty$, Lemma 2.2 gives $\bigcup_{m,t} S^{\mathrm{loc}}_{m,t} \in \mathcal{Z}_w$.
+\item \emph{Cross-scale sums} $q_{\mathrm{bc}_\alpha(k)} + c$ with $c \in C_{m,t}$ and $\mathrm{bc}_\alpha(k) \ge m + 3$: writing $\mathrm{bc}_\alpha(k) = u + 3$ with $u \ge m$, we have $c < 13 N_{m,t} < 16 N_{u, L_u - 1}$, so $q_{\mathrm{bc}_\alpha(k)} + c$ lies in the slice $S^{\mathrm{cross}}_u = [q_{u+3}, q_{u+3} + 16 N_{u, L_u - 1})$. Setting $M^{\mathrm{cross}}_u = q_{u+3}$, the anchor intervals $[\lfloor q_{u+3} / 2 \rfloor, q_{u+3})$ are pairwise disjoint (since $q_{u+4} > 32 q_{u+3}$) and by Lemma 6.1(5), $|S^{\mathrm{cross}}_u| = 16 N_{u, L_u - 1} \le 4 \cdot 2^{-(u + 16)} \lfloor q_{u+3} / 2 \rfloor$ with $4 \cdot 2^{-(u + 16)} \to 0$. Thus Lemma 2.2 gives $\bigcup_{u=0}^\infty S^{\mathrm{cross}}_u \in \mathcal{Z}_w$.
+
+Since $\mathcal{Z}_w$ is closed under finite unions and subsets, $A(T) \triangle (B + C) \in \mathcal{Z}_w$, so $A(T) \notin \Sigma(\mathcal{Z}_w)$.
+\end{itemize}
+\end{proof}
+
+\begin{proposition}[Soundness: any $\mathcal{Z}_w$-approximate factorization yields an infinite branch]\label{pro:6.3}
+If $T \in \mathrm{Tr}$ and $A(T) \notin \Sigma(\mathcal{Z}_w)$, then $T$ has an infinite branch.
+
+\end{proposition}
+\begin{proof}
+Let $B, C \subseteq \mathbb{N}$ satisfy $|B| \ge 2$, $|C| \ge 2$, and $D = A(T) \triangle (B + C) \in \mathcal{Z}_w$. Put $b_{\min} = \min B$, $c_{\min} = \min C$, $B_0 = \{x \in \mathbb{N} : x + b_{\min} \in B\}$, and $C_0 = \{y \in \mathbb{N} : y + c_{\min} \in C\}$, so $0 \in B_0$, $0 \in C_0$, $|B_0| \ge 2$, $|C_0| \ge 2$, and $B + C = B_0 + (C + b_{\min}) = C_0 + (B + c_{\min})$. For a set $X_0 \subseteq \mathbb{N}$ and a gadget $g = (b, j) \in \mathcal{G}$, say that $X_0$ is \emph{good on $g$} if:
+\begin{itemize}
+\item when $b = \mathrm{false}$, for every $x \in X_0$ there exist $g_1, g_2 \in G_2^{\mathrm{self}}(T, j)$ with $(x + g_2) \bmod M^{\mathrm{self}}_j = g_1$;
+\item when $b = \mathrm{true}$ and $j$ is $T$-valid, for every $x_* \in X_0$ there exist $x' \in X_0$ and $y \in G_2^{\mathrm{ext}}(T, j)$ with $(x_* + y) \bmod M^{\mathrm{ext}}_j \in G_2^{\mathrm{ext}}(T, j)$ and $(x' + y) \bmod M^{\mathrm{ext}}_j = (2 e_j) \bmod M^{\mathrm{ext}}_j$.
+
+We claim that for \emph{every} ordered pair $(g_1, g_2) \in \mathcal{G} \times \mathcal{G}$, either $B_0$ is good on $g_1$ or $C_0$ is good on $g_2$. Suppose for contradiction that $B_0$ fails on $g_1$ (witnessed by $b_* \in B_0$) and $C_0$ fails on $g_2$ (witnessed by $c_* \in C_0$). Set
+
+\[
+\kappa = \kappa_{\mathrm{lock}} + \varepsilon_{\mathrm{exp}}\bigl(M^{\mathrm{ext}}_{j_1}\bigr) + \varepsilon_{\mathrm{exp}}\bigl(M^{\mathrm{ext}}_{j_2}\bigr) + 32, \qquad \varepsilon = \frac{1}{32 \cdot 2^{2 \kappa}} > 0.
+\]
+
+Since $D \in \mathcal{Z}_w$, choose $n_D \in \mathbb{N}$ such that $W_D(n) < (\varepsilon / 2) W(n)$ for all $n \ge n_D$. Choose an epoch $m \ge n_D + 256 (b_{\min} + c_{\min} + b_* + c_* + 4)$ with $\mathrm{ep}(m) = (g_1, g_2)$, so $\kappa_m = \kappa$ and $16 N_{m, L_m - 1} > m \ge n_D$. By Lemma 6.1(4) ($2 W(16 N_{m, 0}) \le W(16 N_{m, L_m - 1})$) and Lemma 2.1, there exists $n \in [16 N_{m, 0}, 16 N_{m, L_m - 1}]$ such that $|D \cap [0, n]| \le \varepsilon (n + 1)$. Let $t \in [0, L_m - 1]$ be the largest index with $16 N_{m, t} \le n$; then $n < 16 N_{m, t + 1} = 16 \cdot 2^\kappa N_{m, t}$ (whether $t < L_m - 1$ or $t = L_m - 1$), so
+
+\[
+|D \cap [0, 16 N_{m, t}]| \le |D \cap [0, n]| \le \varepsilon (n + 1) \le \varepsilon \cdot 32 \cdot 2^\kappa N_{m, t} = \frac{N_{m, t}}{2^\kappa}.
+\]
+
+Writing $N = N_{m, t}$, the preceding sub-scale $N_{\mathrm{prev}}$ satisfies $13 N_{\mathrm{prev}} \le 13 (N / 2^\kappa) \le N / 2^{\kappa_{\mathrm{lock}}}$ (by Lemma 6.1(1)), while $b_{\min}, c_{\min} < N / 256$ and $b_*, c_* < N / 64$. Therefore Lemma 4.1 applies at scale $N$ and isolates either $B$ or $C$:
+\item If $B \cap [N/8, 51 N/4) = \emptyset$ and $|B \cap [0, N/8)| \le 13 N_{\mathrm{prev}} + |D \cap [0, 16 N]| \le 14 N / 2^\kappa$, then shifting by $b_{\min} < N/256$ shows $B_0 \cap [N/8, 7 N + N/4) = \emptyset$ (as $7 N + N/4 + b_{\min} < 51 N/4$) and $|B_0 \cap [0, N/8)| \le N / 2^{\delta_{\mathrm{exp}}(M(g_1))}$, while $|D \cap [0, 16 N]| \le N / 2^{\varepsilon_{\mathrm{exp}}(M(g_1))}$. Applying Lemma 4.2 to $B_0$ and $Y = C + b_{\min}$ on the left window $[7 N, 7 N + N/4)$ (whose gadget is $g_1$) yields $b' \in B_0$ and $y_0 \in G_2(g_1)$ with $(b_* + y_0) \bmod M(g_1) \in G_2(g_1)$ and $(b' + y_0) \bmod M(g_1) = l(g_1)$, directly contradicting the choice of $b_*$ (both for $g_1 = (\mathrm{true}, j_1)$ with $j_1$ $T$-valid and for $g_1 = (\mathrm{false}, j_1)$, where setting $g_2 = y_0 \in G_2^{\mathrm{self}}(T, j_1)$ and $g_1' = (b_* + y_0) \bmod M^{\mathrm{self}}_{j_1} \in G_2^{\mathrm{self}}(T, j_1)$ passes).
+\item If $C \cap [N/8, 51 N/4) = \emptyset$ and $|C \cap [0, N/8)| \le 13 N_{\mathrm{prev}} + |D \cap [0, 16 N]|$, then shifting by $c_{\min} < N/256$ gives $C_0 \cap [N/8, 12 N + N/4) = \emptyset$ (since $12 N + N/4 + c_{\min} < 12 N + 3 N/4 = 51 N/4$) and $|C_0 \cap [0, N/8)| \le N / 2^{\delta_{\mathrm{exp}}(M(g_2))}$, and Lemma 4.2 on the right window $[12 N, 12 N + N/4)$ (whose gadget is $g_2$) contradicts the choice of $c_*$.
+
+Thus the paired dichotomy holds. Consequently, either $B_0$ is good on every $g \in \mathcal{G}$, or there exists $g_1 \in \mathcal{G}$ on which $B_0$ fails and hence $C_0$ is good on every $g_2 \in \mathcal{G}$. In either case, applying Theorem 5.3 to that universally good factor ($B_0$ or $C_0$, each of cardinality $\ge 2$) proves that $T$ has an infinite branch.
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Theorem 1.1 and Corollary 1.2]
+Let $w$ be any weight sequence. Part (1) is Proposition 2.4(2). For Part (2), fix a schedule $\mathcal{S}$ by Lemma 6.1; the map $\Phi : \mathrm{Tr} \to \{0, 1\}^{\mathbb{N}}$ is continuous, and Propositions 6.2 and 6.3 together establish $\Phi(T) \in \Sigma(\mathcal{Z}_w) \iff T \in \mathrm{WF}$ for every $T \in \mathrm{Tr}$, i.e. $\Phi^{-1}(\Sigma(\mathcal{Z}_w)) = \mathrm{WF}$. Part (3) now follows immediately from Lemma 2.3(3) (since $\{0, 1\}^{\mathbb{N}}$ is Hausdorff) and Proposition 2.4(1). For Corollary 1.2, apply Theorem 1.1 to $w_n = 1$ (using $\mathcal{Z}_1 = \mathcal{Z}$) and to $w_n = 1 / (n + 1)$ (using $\mathcal{Z}_{(1/(n+1))} = \mathcal{I}_{\mathrm{log}}$).
+\end{proof}
+
+\section{\texorpdfstring{Sharp Two-Sided Borel Sandwich Around $\Sigma(\mathcal{Z})$}{Sharp Two-Sided Borel Sandwich Around Sigma(Z)}}\label{sec:sandwich}
+
+\subsection{\texorpdfstring{Maximal inner-factor elimination and $\boldsymbol{\Pi}^0_4$ Borelness of $\Sigma_{\mathrm{fin}}(\mathcal{Z}_w)$}{Maximal inner-factor elimination and Pi 0 4 Borelness}}\label{subsec:fin}
+
+\begin{lemma}[Elimination of the infinite factor when $B$ is finite]\label{lem:7.1}
+Let $w$ be a weight sequence satisfying $c_0 w_n \le w_{n+1}$ for all $n \in \mathbb{N}$ (where $c_0 > 0$), let $A \subseteq \mathbb{N}$, and let $B \subseteq \mathbb{N}$ be a finite set with $|B| \ge 2$. Define the maximal inner factor $C_A(B) = \{c \in \mathbb{N} : \forall b \in B,\, b + c \in A\}$. Then
+
+\[
+\bigl(\exists C \subseteq \mathbb{N},\; |C| \ge 2 \text{ and } A \triangle (B + C) \in \mathcal{Z}_w\bigr) \iff A \setminus \bigl(B + C_A(B)\bigr) \in \mathcal{Z}_w.
+\]
+
+\end{lemma}
+\begin{proof}
+First assume $E = A \setminus (B + C_A(B)) \in \mathcal{Z}_w$. By definition, $B + C_A(B) \subseteq A$, so $A \triangle (B + C_A(B)) = E \in \mathcal{Z}_w$. If $|C_A(B)| \ge 2$, take $C = C_A(B)$. If $|C_A(B)| \le 1$, put $C = \{0, 1\}$ (so $|C| = 2$); then both $B + C_A(B)$ and $B + C$ are finite, so $A = E \cup (B + C_A(B)) \in \mathcal{Z}_w$ and $A \triangle (B + C) \subseteq A \cup (B + C) \in \mathcal{Z}_w$.
+
+Conversely, suppose $C \subseteq \mathbb{N}$ satisfies $|C| \ge 2$ and $D = A \triangle (B + C) \in \mathcal{Z}_w$. Put $M = \max B$. By iterating $w_t \le c_0^{-1} w_{t+1}$, we have $w_t \le c_0^{-d} w_{t+d} \le c_0^{-M} w_{t+d}$ for all $t \in \mathbb{N}$ and all $0 \le d \le M$ (noting $c_0 \le w_1 / w_0 \le 1$, so $c_0^{-1} \ge 1$). Fix $n \in \mathbb{N}$ and partition $E_n = (A \setminus (B + C_A(B))) \cap [0, n]$ into $E_n^{(1)} = E_n \cap D$ and $E_n^{(2)} = E_n \setminus D$. First, $\sum_{x \in E_n^{(1)}} w_x \le W_D(n)$. For each $x \in E_n^{(2)}$, we have $x \in A \setminus D$, hence $x \in B + C$, say $x = b_1 + c$ with $b_1 \in B$ and $c \in C$; since $x \notin B + C_A(B)$, we have $c \notin C_A(B)$, so there exists $b_2 \in B$ such that $d = b_2 + c \notin A$, which means $d \in (B + C) \setminus A \subseteq D$. Observe that $d = x - b_1 + b_2 \le n + M$ (so $d \in D \cap [0, n + M]$), $x + b_2 = d + b_1$, and:
+\begin{itemize}
+\item if $x \le d$, then $d - x \le b_2 \le M$, so $w_x \le c_0^{-M} w_d$;
+\item if $d < x$, then $w_x \le w_d \le c_0^{-M} w_d$ since $w$ is nonincreasing and $c_0^{-M} \ge 1$.
+
+For each fixed $d \in D \cap [0, n + M]$, there are at most $|B|^2$ elements $x \in E_n^{(2)}$ satisfying $x + b_2 = d + b_1$ for some $(b_1, b_2) \in B \times B$ (as $x$ is determined by $(d, b_1, b_2)$). Setting $K = |B|^2 c_0^{-M}$, double counting yields $\sum_{x \in E_n^{(2)}} w_x \le K W_D(n + M)$, hence
+
+\[
+W_{A \setminus (B + C_A(B))}(n) \le W_D(n) + K W_D(n + M).
+\]
+
+Finally, $W(n + M) = W(n) + \sum_{j=1}^M w_{n+j} \le W(n) + M w_n \le (1 + M) W(n)$ (since $w_{n+j} \le w_n \le W(n)$), so $W_D(n + M) / W(n) \le (1 + M) \cdot W_D(n + M) / W(n + M) \to 0$ as $n \to \infty$. Dividing by $W(n)$ and letting $n \to \infty$ gives $A \setminus (B + C_A(B)) \in \mathcal{Z}_w$.
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Theorem 1.3]
+Enumerate the countable collection of all finite subsets $B \subseteq \mathbb{N}$ of cardinality $|B| \ge 2$ as $(B_i)_{i \ge 0}$. By commutativity of $B + C$ and Lemma 7.1, a point $x \in \{0, 1\}^{\mathbb{N}}$ lies in $\Sigma_{\mathrm{fin}}(\mathcal{Z}_w)$ if and only if for every $i \in \mathbb{N}$, $A_x \setminus (B_i + C_{A_x}(B_i)) \notin \mathcal{Z}_w$, that is,
+
+\[
+x \in \bigcap_{i=0}^\infty \bigcup_{r=0}^\infty \bigcap_{N=0}^\infty U_{i,r,N}, \qquad U_{i,r,N} = \bigcup_{n=N}^\infty \Bigl\{y \in \{0, 1\}^{\mathbb{N}} : \frac{W_{A_y \setminus (B_i + C_{A_y}(B_i))}(n)}{W(n)} > \frac{1}{r + 1}\Bigr\}.
+\]
+
+For fixed finite $B_i$ and fixed $k \le n$, membership $k \in A_x \setminus (B_i + C_{A_x}(B_i))$ means $x_k = 1$ and there is no $b \in B_i$ with $b \le k$ such that $x_{b' + (k - b)} = 1$ for all $b' \in B_i$; this inspects only coordinates $x_j$ with $j \le k + \max B_i \le n + \max B_i$. Hence $x \mapsto W_{A_x \setminus (B_i + C_{A_x}(B_i))}(n) / W(n)$ is locally constant (continuous), so each $U_{i,r,N}$ is open in $\{0, 1\}^{\mathbb{N}}$ and $\Sigma_{\mathrm{fin}}(\mathcal{Z}_w)$ is $\boldsymbol{\Pi}^0_4$ (therefore Borel). For $w_n = 1$, $1 \cdot w_n \le w_{n+1}$ gives $\Sigma_{\mathrm{fin}}(\mathcal{Z})$ Borel; for $w_n = 1 / (n + 1)$, $\frac{1}{2} / (n + 1) \le 1 / (n + 2)$ for all $n \ge 0$ gives $\Sigma_{\mathrm{fin}}(\mathcal{I}_{\mathrm{log}})$ Borel.
+\end{proof}
+
+\subsection{\texorpdfstring{$G_{\delta\sigma}$ classification and explicit nonemptiness of $\Sigma_{\mathrm{unif}}(\mathcal{Z})$}{G delta sigma classification and explicit nonemptiness}}\label{subsec:unif}
+
+\begin{lemma}[Double-odd-floor period lower bound]\label{lem:7.2}
+For all integers $d_1, d_2 \ge 1$,
+
+\[
+\bigl|\{n \in [0, 4 d_1 d_2) : \lfloor n / d_1 \rfloor \bmod 2 = 1 \text{ and } \lfloor n / d_2 \rfloor \bmod 2 = 1\}\bigr| \ge d_1 d_2.
+\]
+
+\end{lemma}
+\begin{proof}
+First suppose $\gcd(a_1, a_2) = 1$ with $a_1, a_2 \ge 1$; we show $2 |P_{11}| \ge a_1 a_2$, where $P_{\varepsilon_1, \varepsilon_2} = \{q \in [0, 2 a_1 a_2) : \lfloor q / a_1 \rfloor \bmod 2 = \varepsilon_1,\, \lfloor q / a_2 \rfloor \bmod 2 = \varepsilon_2\}$. The half-period involution $\tau(q) = (q + a_1 a_2) \bmod (2 a_1 a_2)$ is a bijection on $[0, 2 a_1 a_2)$ satisfying $\lfloor \tau(q) / a_1 \rfloor \equiv \lfloor q / a_1 \rfloor + a_2 \pmod 2$ and $\lfloor \tau(q) / a_2 \rfloor \equiv \lfloor q / a_2 \rfloor + a_1 \pmod 2$.
+\begin{itemize}
+\item If $a_1$ is even, then $a_2$ is odd (by coprimality), so $\tau$ maps $P_{01}$ injectively into $P_{11}$; since $|P_{11}| + |P_{01}| = |\{q < 2 a_1 a_2 : \lfloor q / a_2 \rfloor \text{ odd}\}| = a_1 a_2$, we obtain $2 |P_{11}| = a_1 a_2$.
+\item Symmetrically, if $a_2$ is even and $a_1$ is odd, $\tau$ maps $P_{10}$ injectively into $P_{11}$ and $2 |P_{11}| = a_1 a_2$.
+\item If both $a_1$ and $a_2$ are odd, then $S = \{r \in [0, a_1 a_2) : \lfloor r / a_1 \rfloor \equiv \lfloor r / a_2 \rfloor \pmod 2\}$ injects into $P_{11}$ via $r \mapsto r$ when $\lfloor r / a_1 \rfloor$ is odd and $r \mapsto r + a_1 a_2$ when $\lfloor r / a_1 \rfloor$ is even. For any $r \in [0, a_1 a_2)$, writing $r = a_i \lfloor r / a_i \rfloor + (r \bmod a_i)$ and reducing modulo $2$ (using $a_i \equiv 1 \pmod 2$) gives $\lfloor r / a_i \rfloor \equiv r + (r \bmod a_i) \pmod 2$, so $r \in S \iff (r \bmod a_1) \equiv (r \bmod a_2) \pmod 2$. By the Chinese remainder theorem, $|S| = (\lfloor a_1 / 2 \rfloor + 1)(\lfloor a_2 / 2 \rfloor + 1) + \lfloor a_1 / 2 \rfloor \lfloor a_2 / 2 \rfloor = (a_1 a_2 + 1) / 2$, so $2 |P_{11}| \ge 2 |S| = a_1 a_2 + 1 > a_1 a_2$.
+
+For arbitrary $d_1, d_2 \ge 1$, put $g = \gcd(d_1, d_2) \ge 1$, $a_1 = d_1 / g$, and $a_2 = d_2 / g$ (coprime). The injective map $(u, q, s) \mapsto (u \cdot 2 a_1 a_2 + q) g + s$ sends $[0, 2 g) \times P_{11} \times [0, g)$ into $\{n \in [0, 4 d_1 d_2) : \lfloor n / d_1 \rfloor \text{ odd and } \lfloor n / d_2 \rfloor \text{ odd}\}$ (as $4 d_1 d_2 = 4 g^2 a_1 a_2$), of cardinality $2 g \cdot |P_{11}| \cdot g = g^2 (2 |P_{11}|) \ge g^2 a_1 a_2 = d_1 d_2$.
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Theorem 1.4]
+(1) For $k, n \in \mathbb{N}$ and $x, y, z \in \{0, 1\}^{\mathbb{N}}$, let $\mathrm{hit}_k(n, x, y, z)$ denote the relation $|A_x \triangle (A_y + A_z) \cap [0, n]| \ge (n + 1) / (k + 1)$, which depends only on $(x_j, y_j, z_j)_{j \le n}$. Let $\mathcal{Q}$ be the countable index set of tuples $q = (b_1, b_2, c_1, c_2, N_0) \in \mathbb{N}^5$ with $b_1 \ne b_2$ and $c_1 \ne c_2$; for each $q \in \mathcal{Q}$, define the closed (hence compact, by Tychonoff's theorem) cylinder box $\mathrm{Box}(q) = \{(y, z) \in \{0, 1\}^{\mathbb{N}} \times \{0, 1\}^{\mathbb{N}} : y_{b_1} = y_{b_2} = z_{c_1} = z_{c_2} = 1\}$, and put
+
+\[
+U_{k, q} = \bigcup_{M = N_0}^\infty \bigl\{x \in \{0, 1\}^{\mathbb{N}} : \forall (y, z) \in \mathrm{Box}(q),\; \exists n \in [N_0, M],\; \mathrm{hit}_k(n, x, y, z)\bigr\}, \qquad G_k = \bigcap_{q \in \mathcal{Q}} U_{k, q}.
+\]
+
+Each set inside the union defining $U_{k, q}$ depends only on $(x_0, \dots, x_M)$ and is therefore open, so $U_{k, q}$ is open and $G_k$ is $G_\delta$. We verify $\Sigma_{\mathrm{unif}}(\mathcal{Z}) = \bigcup_{k=0}^\infty G_k$: if $x \in G_k$, then $\varepsilon = 1 / (k + 1) > 0$ witnesses $x \in \Sigma_{\mathrm{unif}}(\mathcal{Z})$ immediately. Conversely, if $\varepsilon > 0$ witnesses $x \in \Sigma_{\mathrm{unif}}(\mathcal{Z})$, pick $k \in \mathbb{N}$ with $1 / (k + 1) \le \varepsilon$. Fix any $q = (b_1, b_2, c_1, c_2, N_0) \in \mathcal{Q}$ and suppose $x \notin U_{k, q}$; then the decreasing sequence of closed (hence compact) subsets $F_t = \{(y, z) \in \mathrm{Box}(q) : \forall n \in [N_0, N_0 + t],\, \neg \mathrm{hit}_k(n, x, y, z)\}$ ($t \ge 0$) consists of nonempty sets, so by Cantor's intersection theorem there exists $(y, z) \in \bigcap_{t=0}^\infty F_t$. Then $|A_y| \ge 2$ and $|A_z| \ge 2$, yet $\neg \mathrm{hit}_k(n, x, y, z)$ and hence $|A_x \triangle (A_y + A_z) \cap [0, n]| < \varepsilon (n + 1)$ for all $n \ge N_0$, contradiction. Thus $\Sigma_{\mathrm{unif}}(\mathcal{Z}) = \bigcup_{k=0}^\infty G_k$ is $G_{\delta\sigma}$ and Borel.
+
+(2) For each $k \in \mathbb{N}$, define the scale $N_k = 2^{256 (k + 1)}$, the periods $(s_1(k), s_2(k)) = (\pi_1(\pi_1(k)) + 1, \pi_2(\pi_1(k)) + 1)$ (so $1 \le s_1(k), s_2(k) \le k + 1$), and the doubly-odd mask
+
+\[
+E_k = \bigl\{n \in [N_k, 2 N_k) : \lfloor n / s_1(k) \rfloor \bmod 2 = 1 \text{ and } \lfloor n / s_2(k) \rfloor \bmod 2 = 1\bigr\}.
+\]
+
+Because $16 \cdot (4 s_1(k) s_2(k)) \le 64 (k + 1)^2 \le N_k$, tiling $[N_k, 2 N_k)$ with $\lfloor N_k / P_k \rfloor - 1 \ge \frac{1}{2} (N_k / P_k)$ disjoint periods of length $P_k = 4 s_1(k) s_2(k)$ and applying Lemma 7.2 on each period gives $|E_k| \ge \frac{1}{2} (N_k / P_k) \cdot s_1(k) s_2(k) = N_k / 8 \ge 128$. Applying Lemma 3.1 to $U_k = [0, 2 N_k)$ (with $t = 64$, since $r_k = \lfloor N_k / 2^{140} \rfloor \le |U_k| / 2^{132}$ and $\lfloor 2 N_k / 64 \rfloor \le \lfloor |E_k| / 4 \rfloor$) and to $E_k$ (with $t = 4$, since $r_k \le \lfloor |E_k| / 2^{12} \rfloor$) produces at most $(4 \cdot 2^{|E_k|/4})^2 (4 \cdot 2^{|E_k|/4}) = 2^{3 |E_k|/4 + 6} < 2^{|E_k|}$ subsets of $E_k$ within distance $r_k$ of some $(P + Q) \cap E_k$ with $P, Q \subseteq [0, 2 N_k)$ and $|P|, |Q| \le r_k$. Hence for every $k \in \mathbb{N}$ there exists $Z_k \subseteq E_k$ such that $|Z_k \triangle ((P + Q) \cap E_k)| > \lfloor N_k / 2^{140} \rfloor$ for all $P, Q \subseteq [0, 2 N_k)$ with $|P|, |Q| \le \lfloor N_k / 2^{140} \rfloor$.
+
+Set $A = \bigcup_{k=0}^\infty Z_k$. We prove $A \in \Sigma_{\mathrm{unif}}(\mathcal{Z})$ with $\varepsilon = 1 / (4 \cdot 2^{143}) = 2^{-145}$. Given any $B, C \subseteq \mathbb{N}$ with $|B|, |C| \ge 2$ and any $N_0 \in \mathbb{N}$, pick $b_1 < b_2$ in $B$ and $c_1 < c_2$ in $C$, put $d_1 = b_2 - b_1 \ge 1$ and $d_2 = c_2 - c_1 \ge 1$, and set $k = \pi(\pi(d_1 - 1, d_2 - 1), N_0 + b_2 + c_2 + 1) \ge 1$, so $(s_1(k), s_2(k)) = (d_1, d_2)$, $2 N_k > k \ge N_0$, $2 N_{k-1} \le \lfloor N_k / 2^{143} \rfloor$, and $b_2 + c_2 + 1 \le \lfloor N_k / 2^{143} \rfloor$. Write $N = N_k$ and $D = A \triangle (B + C)$; since $\varepsilon (2 N + 1) \le N / 2^{143}$, it suffices to show $|D \cap [0, 2 N]| > \lfloor N / 2^{143} \rfloor$. Suppose instead that $|D \cap [0, 2 N]| \le \lfloor N / 2^{143} \rfloor$. We bound $|P| = |B \cap [0, 2 N)|$ by splitting $u \in P$ into four regions:
+\begin{itemize}
+\item $u < 2 N_{k-1}$: at most $2 N_{k-1} \le \lfloor N / 2^{143} \rfloor$ points;
+\item $u \ge 2 N_{k-1}$ and $u + c_1 < N$: then $u + c_1 \in [2 N_{k-1}, N)$, which is disjoint from $A$, so $u \mapsto u + c_1$ injects into $D \cap [0, 2 N]$, giving at most $\lfloor N / 2^{143} \rfloor$ points;
+\item $u + c_1 \ge N$ and $u + c_2 < 2 N$: we cannot have \emph{both} $u + c_1 \in A$ and $u + c_2 \in A$, because $A \cap [N, 2 N) = Z_k \subseteq E_k$ has $\lfloor n / d_2 \rfloor$ odd for all $n \in Z_k$, whereas $\lfloor (u + c_2) / d_2 \rfloor = \lfloor (u + c_1) / d_2 \rfloor + 1$ has opposite parity to $\lfloor (u + c_1) / d_2 \rfloor$; thus either $u + c_1 \in (B + C) \setminus A$ or $u + c_2 \in (B + C) \setminus A$, giving at most $2 |D \cap [0, 2 N]| \le 2 \lfloor N / 2^{143} \rfloor$ points;
+\item $u + c_2 \ge 2 N$ (and $u < 2 N$): at most $c_2 \le \lfloor N / 2^{143} \rfloor$ points.
+\end{itemize}
+
+Summing gives $|P| \le 5 \lfloor N / 2^{143} \rfloor \le 8 \lfloor N / 2^{143} \rfloor \le \lfloor N / 2^{140} \rfloor$. By symmetry (using $b_1 < b_2$ and oddness of $\lfloor n / d_1 \rfloor$ on $Z_k$), $|Q| = |C \cap [0, 2 N)| \le \lfloor N / 2^{140} \rfloor$. Therefore $|D \cap [0, 2 N]| \ge |Z_k \triangle ((P + Q) \cap E_k)| > \lfloor N / 2^{140} \rfloor \ge \lfloor N / 2^{143} \rfloor$, a contradiction.
+
+(3) By definition, $\Sigma_{\mathrm{unif}}(\mathcal{Z}) \subseteq \Sigma(\mathcal{Z}) \subseteq \Sigma_{\mathrm{fin}}(\mathcal{Z}) \subseteq \{0, 1\}^{\mathbb{N}}$. Part (2) gives $\emptyset \subsetneq \Sigma_{\mathrm{unif}}(\mathcal{Z})$, and $\emptyset \notin \Sigma_{\mathrm{fin}}(\mathcal{Z})$ (since $\emptyset \triangle (\{0, 1\} + \{0, 1\}) = \{0, 1, 2\} \in \mathcal{Z}$) gives $\Sigma_{\mathrm{fin}}(\mathcal{Z}) \subsetneq \{0, 1\}^{\mathbb{N}}$. By Theorem 1.4(1) and Theorem 1.3, $\Sigma_{\mathrm{unif}}(\mathcal{Z})$ and $\Sigma_{\mathrm{fin}}(\mathcal{Z})$ are Borel, whereas by Corollary 1.2(1), $\Sigma(\mathcal{Z})$ is not Borel. Hence neither $\Sigma_{\mathrm{unif}}(\mathcal{Z}) = \Sigma(\mathcal{Z})$ nor $\Sigma(\mathcal{Z}) = \Sigma_{\mathrm{fin}}(\mathcal{Z})$ can hold, and neither $\Sigma(\mathcal{Z}) \setminus \Sigma_{\mathrm{unif}}(\mathcal{Z})$ nor $\Sigma_{\mathrm{fin}}(\mathcal{Z}) \setminus \Sigma(\mathcal{Z})$ can be Borel, because $\Sigma(\mathcal{Z}) = (\Sigma(\mathcal{Z}) \setminus \Sigma_{\mathrm{unif}}(\mathcal{Z})) \cup \Sigma_{\mathrm{unif}}(\mathcal{Z}) = \Sigma_{\mathrm{fin}}(\mathcal{Z}) \setminus (\Sigma_{\mathrm{fin}}(\mathcal{Z}) \setminus \Sigma(\mathcal{Z}))$ and the Borel $\sigma$-algebra is closed under finite unions and relative complements.
+\end{proof}
+
+\section{Formal Verification}\label{sec:formal}
+
+The full development in Sections~\ref{sec:prelim} through~\ref{sec:sandwich}---including the
+equivalence of the $/n$ and $/(n + 1)$ definitions of $\mathcal{Z}$, the identification of the
+Borel and countable product $\sigma$-algebras on $\{0, 1\}^{\mathbb{N}}$, the Abel-summation
+and anchored-slice lemmas for arbitrary weight sequences $w$, the self-contained proof of
+Lusin's theorem and $\mathrm{WF}$-hardness for all coanalytic subsets of
+$\mathbb{N}^{\mathbb{N}}$ and $\{0, 1\}^{\mathbb{N}}$, the coanalytic upper bound for
+$\Sigma(\mathcal{Z}_w)$, the binomial-tail and second-moment template existence theorems, the
+Golomb-ruler $\{1, 3, 7, 12\}$ isolation and modular extraction lemmas, the prime-CRT
+ancestor-chain gadgets and downward CRT induction, the interleaved weighted epoch schedule and
+continuous Wadge reduction $\Phi : \mathrm{Tr} \to \{0, 1\}^{\mathbb{N}}$, exact
+$\boldsymbol{\Pi}^1_1$-completeness and non-Borelness of $\Sigma(\mathcal{Z}_w)$,
+$\Sigma(\mathcal{Z})$ (resolving Question~2.9 of Pierre-Yves Bienvenu and Paolo
+Leonetti~\cite[p.~4]{BL26}), and $\Sigma(\mathcal{I}_{\mathrm{log}})$, the maximal inner-factor
+$\boldsymbol{\Pi}^0_4$ Borel theorem for $\Sigma_{\mathrm{fin}}(\mathcal{Z}_w)$, the
+$G_{\delta\sigma}$ classification and explicit $2^{-145}$ nonemptiness of
+$\Sigma_{\mathrm{unif}}(\mathcal{Z})$, and the strict two-sided Borel sandwich---is formalized
+and verified in \leandecl{Arxiv261121418.lean} inside namespace \leandecl{Arxiv261121418} using
+the two public Mathlib imports \leandecl{Mathlib.Data.Nat.ChineseRemainder} and
+\leandecl{Mathlib.MeasureTheory.Constructions.Pi}.
+
+Every exported theorem depends solely on the standard axioms \leandecl{propext},
+\leandecl{Classical.choice}, and \leandecl{Quot.sound}, without custom axioms, unproved
+assumptions, or option overrides. All auxiliary lemmas and structures are scoped
+\leandecl{private}; all seventeen public definitions (plus the product topology and product measurable-space
+instances on \leandecl{NatTreeSpace} at lines 123 and 126) and all twenty-six exported
+theorems are recorded below in strictly ascending source order:
+{\raggedright
+\begin{itemize}
+\item \leandecl{HasAtLeastTwo} (\leandecl{def}): Nontriviality predicate $|S| \ge 2$ on $S \subseteq \mathbb{N}$ (\leandecl{Arxiv261121418.lean\#L47}).
+\item \leandecl{Sumset} (\leandecl{def}): Sumset $B + C = \{b + c : b \in B,\, c \in C\}$ (\leandecl{Arxiv261121418.lean\#L51}).
+\item \leandecl{AsymptoticDensityZero} (\leandecl{def}): Ideal $\mathcal{Z} = \{A \subseteq \mathbb{N} : |A \cap [0, n]| / n \to 0\}$ (\leandecl{Arxiv261121418.lean\#L56}).
+\item \leandecl{IsWeightSequence} (\leandecl{def}): Positive nonincreasing $w : \mathbb{N} \to \mathbb{R}$ with $\sum_n w_n = \infty$ (\leandecl{Arxiv261121418.lean\#L62}).
+\item \leandecl{WeightedDensityZero} (\leandecl{def}): Weighted density-zero ideal $\mathcal{Z}_w$ (\leandecl{Arxiv261121418.lean\#L67}).
+\item \leandecl{LogarithmicDensityZero} (\leandecl{def}): Logarithmic density-zero ideal $\mathcal{I}_{\mathrm{log}} = \mathcal{Z}_{(1/(n+1))}$ (\leandecl{Arxiv261121418.lean\#L76}).
+\item \leandecl{SumsetIrreducibles} (\leandecl{def}): Family $\Sigma(\mathcal{I})$ of $\mathcal{I}$-irreducible subsets of $\mathbb{N}$ (\leandecl{Arxiv261121418.lean\#L81}).
+\item \leandecl{FiniteFactorIrreducibles} (\leandecl{def}): Finite-factor family $\Sigma_{\mathrm{fin}}(\mathcal{I})$ (\leandecl{Arxiv261121418.lean\#L88}).
+\item \leandecl{UniformSumsetIrreducibles} (\leandecl{def}): Uniform asymptotic-density family $\Sigma_{\mathrm{unif}}(\mathcal{Z})$ (\leandecl{Arxiv261121418.lean\#L96}).
+\item \leandecl{CantorFamily} (\leandecl{def}): Cantor-space realization $\{x \in \{0, 1\}^{\mathbb{N}} : A_x \in \mathcal{F}\}$ (\leandecl{Arxiv261121418.lean\#L105}).
+\item \leandecl{IsNatTree} (\leandecl{def}): Prefix-closed tree $T \subseteq \mathbb{N}^{<\omega}$ (\leandecl{Arxiv261121418.lean\#L110}).
+\item \leandecl{HasInfiniteBranch} (\leandecl{def}): Existence of $\alpha \in \mathbb{N}^{\mathbb{N}}$ with $\alpha \upharpoonright m \in T$ ($\forall m \ge 1$) (\leandecl{Arxiv261121418.lean\#L115}).
+\item \leandecl{NatTreeSpace} (\leandecl{def}): Space $\mathrm{Tr}$ of trees on $\mathbb{N}$ with product topology (\leandecl{Arxiv261121418.lean\#L120}).
+\item \leandecl{WellFoundedTrees} (\leandecl{def}): Canonical $\boldsymbol{\Pi}^1_1$-complete set $\mathrm{WF} \subseteq \mathrm{Tr}$ (\leandecl{Arxiv261121418.lean\#L130}).
+\item \leandecl{IsAnalyticSet} (\leandecl{def}): Analytic ($\boldsymbol{\Sigma}^1_1$) subset of a topological space (\leandecl{Arxiv261121418.lean\#L136}).
+\item \leandecl{IsCoanalyticSet} (\leandecl{def}): Coanalytic ($\boldsymbol{\Pi}^1_1$) subset of a topological space (\leandecl{Arxiv261121418.lean\#L141}).
+\item \leandecl{IsCoanalyticComplete} (\leandecl{def}): Coanalytic-complete ($\boldsymbol{\Pi}^1_1$-complete) subset (\leandecl{Arxiv261121418.lean\#L147}).
+\item \leandecl{borel\_cantor\_eq\_pi} (\leandecl{theorem}): Equality of Borel and product $\sigma$-algebras on $\{0, 1\}^{\mathbb{N}}$ (\leandecl{Arxiv261121418.lean\#L154}).
+\item \leandecl{mem\_asymptoticDensityZero\_iff\_div\_succ} (\leandecl{theorem}): Equivalence of $/n$ and $/(n + 1)$ limits for $\mathcal{Z}$ (\leandecl{Arxiv261121418.lean\#L185}).
+\item \leandecl{isWeightSequence\_one} (\leandecl{theorem}): Admissibility of constant weights $w_n = 1$ (\leandecl{Arxiv261121418.lean\#L205}).
+\item \leandecl{isWeightSequence\_harmonic} (\leandecl{theorem}): Admissibility of harmonic weights $w_n = 1 / (n + 1)$ (\leandecl{Arxiv261121418.lean\#L210}).
+\item \leandecl{weightedDensityZero\_one\_eq} (\leandecl{theorem}): Identity $\mathcal{Z}_1 = \mathcal{Z}$ (\leandecl{Arxiv261121418.lean\#L258}).
+\item \leandecl{wellFoundedTrees\_not\_borel} (\leandecl{theorem}): Lemma 2.3(3) ($\mathrm{WF}$ is not Borel in $\mathrm{Tr}$) (\leandecl{Arxiv261121418.lean\#L972}).
+\item \leandecl{cantor\_wadge\_of\_isCoanalyticComplete} (\leandecl{theorem}): Proposition 2.4(1) (Cantor-space Wadge hardness) (\leandecl{Arxiv261121418.lean\#L1010}).
+\item \leandecl{weightedIrreducibles\_isCoanalytic} (\leandecl{theorem}): Theorem 1.1(1) and Proposition 2.4(2) ($\Sigma(\mathcal{Z}_w) \in \boldsymbol{\Pi}^1_1$) (\leandecl{Arxiv261121418.lean\#L1031}).
+\item \leandecl{weightedIrreducibles\_wadge\_wellFoundedTrees} (\leandecl{theorem}): Theorem 1.1(2) (continuous $\Phi : \mathrm{Tr} \to \{0, 1\}^{\mathbb{N}}$ with $\Phi^{-1}(\Sigma(\mathcal{Z}_w)) = \mathrm{WF}$) (\leandecl{Arxiv261121418.lean\#L7675}).
+\item \leandecl{weightedIrreducibles\_coanalyticComplete} (\leandecl{theorem}): Theorem 1.1(3) ($\Sigma(\mathcal{Z}_w)$ is $\boldsymbol{\Pi}^1_1$-complete) (\leandecl{Arxiv261121418.lean\#L7692}).
+\item \leandecl{weightedIrreducibles\_not\_analytic} (\leandecl{theorem}): Theorem 1.1(3) ($\Sigma(\mathcal{Z}_w)$ is not analytic) (\leandecl{Arxiv261121418.lean\#L7699}).
+\item \leandecl{weightedIrreducibles\_not\_borel} (\leandecl{theorem}): Theorem 1.1(3) ($\Sigma(\mathcal{Z}_w)$ is not Borel) (\leandecl{Arxiv261121418.lean\#L7707}).
+\item \leandecl{asymptoticIrreducibles\_coanalyticComplete} (\leandecl{theorem}): Corollary 1.2(1) ($\Sigma(\mathcal{Z})$ is $\boldsymbol{\Pi}^1_1$-complete) (\leandecl{Arxiv261121418.lean\#L7717}).
+\item \leandecl{asymptoticIrreducibles\_not\_analytic} (\leandecl{theorem}): Corollary 1.2(1) ($\Sigma(\mathcal{Z})$ is not analytic) (\leandecl{Arxiv261121418.lean\#L7723}).
+\item \leandecl{arxiv\_2611\_21418} (\leandecl{theorem}): Corollary 1.2(1) ($\Sigma(\mathcal{Z})$ is not Borel; resolves Question 2.9) (\leandecl{Arxiv261121418.lean\#L7730}).
+\item \leandecl{logarithmicIrreducibles\_coanalyticComplete} (\leandecl{theorem}): Corollary 1.2(2) ($\Sigma(\mathcal{I}_{\mathrm{log}})$ is $\boldsymbol{\Pi}^1_1$-complete) (\leandecl{Arxiv261121418.lean\#L7738}).
+\item \leandecl{logarithmicIrreducibles\_not\_analytic} (\leandecl{theorem}): Corollary 1.2(2) ($\Sigma(\mathcal{I}_{\mathrm{log}})$ is not analytic) (\leandecl{Arxiv261121418.lean\#L7743}).
+\item \leandecl{logarithmicIrreducibles\_not\_borel} (\leandecl{theorem}): Corollary 1.2(2) ($\Sigma(\mathcal{I}_{\mathrm{log}})$ is not Borel) (\leandecl{Arxiv261121418.lean\#L7748}).
+\item \leandecl{weightedFiniteFactorIrreducibles\_isPi04} (\leandecl{theorem}): Theorem 1.3 ($\Sigma_{\mathrm{fin}}(\mathcal{Z}_w)$ is $\boldsymbol{\Pi}^0_4$ when $w_{n+1} \ge c_0 w_n$) (\leandecl{Arxiv261121418.lean\#L7983}).
+\item \leandecl{weightedFiniteFactorIrreducibles\_borel} (\leandecl{theorem}): Theorem 1.3 ($\Sigma_{\mathrm{fin}}(\mathcal{Z}_w)$ is Borel when $w_{n+1} \ge c_0 w_n$) (\leandecl{Arxiv261121418.lean\#L8119}).
+\item \leandecl{finiteFactorIrreducibles\_borel} (\leandecl{theorem}): Theorem 1.3 ($\Sigma_{\mathrm{fin}}(\mathcal{Z})$ is Borel) (\leandecl{Arxiv261121418.lean\#L8132}).
+\item \leandecl{logarithmicFiniteFactorIrreducibles\_borel} (\leandecl{theorem}): Theorem 1.3 ($\Sigma_{\mathrm{fin}}(\mathcal{I}_{\mathrm{log}})$ is Borel) (\leandecl{Arxiv261121418.lean\#L8140}).
+\item \leandecl{uniformIrreducibles\_isGdeltaSigma} (\leandecl{theorem}): Theorem 1.4(1) ($\Sigma_{\mathrm{unif}}(\mathcal{Z})$ is $G_{\delta\sigma}$) (\leandecl{Arxiv261121418.lean\#L8152}).
+\item \leandecl{uniformIrreducibles\_borel} (\leandecl{theorem}): Theorem 1.4(1) ($\Sigma_{\mathrm{unif}}(\mathcal{Z})$ is Borel) (\leandecl{Arxiv261121418.lean\#L8309}).
+\item \leandecl{uniformIrreducibles\_nonempty} (\leandecl{theorem}): Theorem 1.4(2) ($\Sigma_{\mathrm{unif}}(\mathcal{Z})$ is nonempty with $\varepsilon = 2^{-145}$) (\leandecl{Arxiv261121418.lean\#L8927}).
+\item \leandecl{borel\_sandwich\_asymptoticIrreducibles} (\leandecl{theorem}): Theorem 1.4(3) (strict Borel sandwich and non-Borel intermediate layers) (\leandecl{Arxiv261121418.lean\#L9158}).
+\end{itemize}
+}
+
+\begin{thebibliography}{9}
+
+\bibitem{BDFS15}
+M.~Balcerzak, P.~Das, M.~Filipczak, and J.~Swaczyna, \emph{Generalized kinds of density and
+the associated ideals}, Acta Math.\ Hungar.\ \textbf{147} (2015), no.~1, 97--115.
+\url{https://doi.org/10.1007/s10474-015-0510-0}
+
+\bibitem{Bie23}
+P.-Y.~Bienvenu, \emph{Metric decomposability theorems on sets of integers}, Bull.\ Lond.\
+Math.\ Soc.\ \textbf{55} (2023), no.~6, 2653--2659.
+\url{https://doi.org/10.1112/blms.12886}
+
+\bibitem{BL26}
+P.-Y.~Bienvenu and P.~Leonetti, \emph{Sumsets modulo ideals: Baire category and descriptive
+complexity}, preprint (2026), 15~pp. \url{https://arxiv.org/abs/2611.21418}
+
+\bibitem{Far00}
+I.~Farah, \emph{Analytic quotients: theory of liftings for quotients over analytic ideals on
+the integers}, Mem.\ Amer.\ Math.\ Soc.\ \textbf{148} (2000), no.~702, xvi+177~pp.
+\url{https://doi.org/10.1090/memo/0702}
+
+\bibitem{JK84}
+W.~Just and A.~Krawczyk, \emph{On certain Boolean algebras $\mathcal{P}(\omega) / \mathcal{I}$},
+Trans.\ Amer.\ Math.\ Soc.\ \textbf{285} (1984), no.~1, 411--429.
+\url{https://doi.org/10.1090/S0002-9947-1984-0748847-1}
+
+\bibitem{Kec95}
+A.~S.~Kechris, \emph{Classical Descriptive Set Theory}, Graduate Texts in Mathematics,
+vol.~156, Springer-Verlag, New York, 1995.
+\url{https://doi.org/10.1007/978-1-4612-4190-4}
+
+\bibitem{Leo23}
+P.~Leonetti, \emph{Almost all sets of nonnegative integers and their small perturbations are
+not sumsets}, Proc.\ Amer.\ Math.\ Soc.\ \textbf{151} (2023), no.~9, 3681--3689.
+\url{https://doi.org/10.1090/proc/16392}
+
+\bibitem{Sch98}
+J.~H.~Schmerl, \emph{What's the difference?}, Ann.\ Pure Appl.\ Logic \textbf{93} (1998),
+no.~1--3, 255--261. \url{https://doi.org/10.1016/S0168-0072(97)00062-6}
+
+\bibitem{Wir53}
+E.~Wirsing, \emph{Ein metrischer Satz \"uber Mengen ganzer Zahlen}, Arch.\ Math.\ (Basel)
+\textbf{4} (1953), no.~5--6, 392--398. \url{https://doi.org/10.1007/BF01899255}
+
+\end{thebibliography}
+
+\end{document}

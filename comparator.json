@@ -1,0 +1,38 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Arxiv261121418.borel_cantor_eq_pi",
+    "Arxiv261121418.mem_asymptoticDensityZero_iff_div_succ",
+    "Arxiv261121418.isWeightSequence_one",
+    "Arxiv261121418.isWeightSequence_harmonic",
+    "Arxiv261121418.weightedDensityZero_one_eq",
+    "Arxiv261121418.wellFoundedTrees_not_borel",
+    "Arxiv261121418.cantor_wadge_of_isCoanalyticComplete",
+    "Arxiv261121418.weightedIrreducibles_isCoanalytic",
+    "Arxiv261121418.weightedIrreducibles_wadge_wellFoundedTrees",
+    "Arxiv261121418.weightedIrreducibles_coanalyticComplete",
+    "Arxiv261121418.weightedIrreducibles_not_analytic",
+    "Arxiv261121418.weightedIrreducibles_not_borel",
+    "Arxiv261121418.asymptoticIrreducibles_coanalyticComplete",
+    "Arxiv261121418.asymptoticIrreducibles_not_analytic",
+    "Arxiv261121418.arxiv_2611_21418",
+    "Arxiv261121418.logarithmicIrreducibles_coanalyticComplete",
+    "Arxiv261121418.logarithmicIrreducibles_not_analytic",
+    "Arxiv261121418.logarithmicIrreducibles_not_borel",
+    "Arxiv261121418.weightedFiniteFactorIrreducibles_isPi04",
+    "Arxiv261121418.weightedFiniteFactorIrreducibles_borel",
+    "Arxiv261121418.finiteFactorIrreducibles_borel",
+    "Arxiv261121418.logarithmicFiniteFactorIrreducibles_borel",
+    "Arxiv261121418.uniformIrreducibles_isGdeltaSigma",
+    "Arxiv261121418.uniformIrreducibles_borel",
+    "Arxiv261121418.uniformIrreducibles_nonempty",
+    "Arxiv261121418.borel_sandwich_asymptoticIrreducibles"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
